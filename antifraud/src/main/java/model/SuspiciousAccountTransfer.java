@@ -23,8 +23,8 @@ public class SuspiciousAccountTransfer {
     private boolean suspicious;
 
     @Column(name = "bloked_reason")
-    private String bloked_reason;
+    private String blokedReason;
 
     @Column(name = "suspicious_reason")
-    private String suspicious_reason;
+    private String suspiciousReason;
 }
