@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Entity
-@AllArgsConstructor
 @Data
 @Table(name = "card_transfer_id")
 public class SuspiciousCardTransfer {

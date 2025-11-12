@@ -2,11 +2,9 @@ package model;
 
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Entity
-@AllArgsConstructor
 @Data
 @Table(name = "Phone_transfers")
 public class SuspiciousPhoneTransfer {

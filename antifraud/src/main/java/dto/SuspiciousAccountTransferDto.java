@@ -1,6 +1,6 @@
 package dto;
 
-import lombok.AllArgsConstructor;
+
 import lombok.Data;
 
 
@@ -10,5 +10,5 @@ public class SuspiciousAccountTransferDto {
     private boolean IsBlocked;
     private boolean isSuspicious;
     private String blockedReason;
-    private String suspicious_reason;
+    private String suspiciousReason;
 }

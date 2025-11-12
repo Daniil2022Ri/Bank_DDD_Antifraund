@@ -4,9 +4,10 @@ package model;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
+@Accessors(chain = true)
 @Entity
-@AllArgsConstructor
 @Data
 @Table(name = "Account_transfets")
 public class SuspiciousAccountTransfer {
