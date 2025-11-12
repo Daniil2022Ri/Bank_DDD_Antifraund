@@ -16,7 +16,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/postgres
     username: postgres
-    password: password
+    password: 1111
   liquibase:
     default-schema: account
     change-log: db.changelog/db.changelog-master.yaml

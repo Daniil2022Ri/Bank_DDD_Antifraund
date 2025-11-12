@@ -14,9 +14,9 @@ management:
         include: '*'
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5433/postgres
+    url: jdbc:postgresql://localhost:8085/postgres
     username: postgres
-    password: password
+    password: 1111
   liquibase:
     default-schema: anti_fraud
     change-log: db/changelog/db.changelog-master.yaml
