@@ -42,13 +42,3 @@ spring:
 jwt:
   secret: secret
   lifetime: 30m
-#logging:
-#  level:
-#    org.apache.kafka: DEBUG
-#    org.springframework.kafka: DEBUG
-#    com.bank.authorization: DEBUG
-#    # Детальное логирование Kafka
-#    kafka: DEBUG
-#    kafka.clients: DEBUG
-#    kafka.consumer: DEBUG
-#    kafka.producer: DEBUG

@@ -28,6 +28,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 public class ConsumerService {
+    private final String STATUS_OK = "OK";
+    private final String STATUS_ERROR = "ERROR";
     private final UserService userService;
     private final UserMapper userMapper;
 
@@ -70,17 +72,17 @@ public class ConsumerService {
             case GET:
                 User user = userService.getUserById(userGetEvent.getUserIdForSearch());
                 log.info("Отправление запрошенного пользователя");
-                return new UserGetResponse(userGetEvent.getRequestId(), "OK",
+                return new UserGetResponse(userGetEvent.getRequestId(), STATUS_OK,
                         Collections.singletonList(userMapper.toDto(user)));
             case GET_ALL:
                 List<UserDto> users = userService.getAllUsers()
                         .stream().map(userMapper::toDto).toList();
                 log.info("Отправление запрошенных пользователей");
 
-                return new UserGetResponse(userGetEvent.getRequestId(), "OK", users);
+                return new UserGetResponse(userGetEvent.getRequestId(), STATUS_OK, users);
             default:
                 log.warn("Запрошенного пользователя не существует");
-                return new UserGetResponse(userGetEvent.getRequestId(), "ERROR", Collections.emptyList());
+                return new UserGetResponse(userGetEvent.getRequestId(), STATUS_ERROR, Collections.emptyList());
         }
     }
 
