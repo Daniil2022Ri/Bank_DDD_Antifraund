@@ -17,7 +17,6 @@ public class SuspiciousTransferMapper {
         AccountSuspiciousDto.setId(AccountModel.getId());
         AccountSuspiciousDto.setSuspiciousReason(AccountModel.getSuspiciousReason());
         AccountSuspiciousDto.setBlockedReason(AccountModel.getBlokedReason());
-
         return AccountSuspiciousDto;
     }
 
@@ -29,13 +28,15 @@ public class SuspiciousTransferMapper {
         return PhoneSuspiciousDto;
     }
 
-//======= Phone Entity => Dto ======
-    public SuspiciousCardTransferDto mappingToDtoSuspiciousCard(SuspiciousCardTransferDto CardModel){
-        SuspiciousCardTransferDto CardSuspiciousDto = new SuspiciousCardTransferDto();
-        CardSuspiciousDto.setId(CardModel.getId());
-        CardSuspiciousDto.setSuspiciousReason(CardModel.getSuspiciousReason());
-        CardSuspiciousDto.setBlockedReason(CardModel.getBlockedReason());
-        return CardSuspiciousDto;
+//======= Card Entity => Dto ======
+    public SuspiciousCardTransferDto mappingToDtoSuspiciousCard(SuspiciousCardTransfer cardModel){
+        SuspiciousCardTransferDto cardSuspiciousDto = new SuspiciousCardTransferDto();
+        cardSuspiciousDto.setId(cardModel.getId());
+        cardSuspiciousDto.setSuspicious(cardModel.isSuspicious());
+        cardSuspiciousDto.setBlocked(cardModel.isCardBlocked());
+        cardSuspiciousDto.setSuspiciousReason(cardModel.getSuspiciousReason());
+        cardSuspiciousDto.setBlockedReason(cardModel.getBlockedReason());
+        return cardSuspiciousDto;
     }
 
 //====== Dto => Account =====
@@ -56,13 +57,15 @@ public class SuspiciousTransferMapper {
         return PhoneEntitySuspicious;
     }
 
-    //====== Dto => Card =====
-    public SuspiciousCardTransfer mappingToEntitySuspiciousPhone(SuspiciousCardTransferDto CardDto){
-        SuspiciousCardTransfer CardEntitySuspicious = new SuspiciousCardTransfer();
-        CardEntitySuspicious.setId(CardDto.getId());
-        CardEntitySuspicious.setSuspiciousReason(CardDto.getSuspiciousReason());
-        CardEntitySuspicious.setBlockedReason(CardDto.getBlockedReason());
-        return CardEntitySuspicious;
+//====== Dto => Card =====
+    public SuspiciousCardTransfer mappingToEntitySuspiciousCard(SuspiciousCardTransferDto cardDto){
+        SuspiciousCardTransfer cardEntitySuspicious = new SuspiciousCardTransfer();
+        cardEntitySuspicious.setId(cardDto.getId());
+        cardEntitySuspicious.setSuspicious(cardDto.isSuspicious());
+        cardEntitySuspicious.setCardBlocked(cardDto.isBlocked());
+        cardEntitySuspicious.setSuspiciousReason(cardDto.getSuspiciousReason());
+        cardEntitySuspicious.setBlockedReason(cardDto.getBlockedReason());
+        return cardEntitySuspicious;
     }
 
 }
