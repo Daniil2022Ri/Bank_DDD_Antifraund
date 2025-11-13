@@ -29,3 +29,26 @@ spring:
     drop-first: false
   application:
     name: authorization-app
+  kafka:
+    bootstrap-servers: localhost:9092
+    properties:
+      auto.create.topics.enable: true
+      listener:
+        missing-topics-fatal: false
+    consumer:
+      group-id: users-group
+    producer:
+      acks: 1
+jwt:
+  secret: secret
+  lifetime: 30m
+#logging:
+#  level:
+#    org.apache.kafka: DEBUG
+#    org.springframework.kafka: DEBUG
+#    com.bank.authorization: DEBUG
+#    # Детальное логирование Kafka
+#    kafka: DEBUG
+#    kafka.clients: DEBUG
+#    kafka.consumer: DEBUG
+#    kafka.producer: DEBUG
