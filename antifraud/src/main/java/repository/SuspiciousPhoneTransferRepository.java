@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface SuspiciousPhoneTransferRepository extends JpaRepository<SuspiciousPhoneTransfer , Integer> {
+public interface SuspiciousPhoneTransferRepository extends JpaRepository<SuspiciousPhoneTransfer , Long> {
 
     List<SuspiciousPhoneTransfer> findBySuspiciousTrueOrBlockedTrue();
 
-    Optional<SuspiciousPhoneTransfer> findById(Integer id);
+    Optional<SuspiciousPhoneTransfer> findById(Long id);
 
 }

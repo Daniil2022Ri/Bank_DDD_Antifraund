@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface SuspiciousAccountTransferRepository extends JpaRepository<SuspiciousAccountTransfer , Integer> {
+public interface SuspiciousAccountTransferRepository extends JpaRepository<SuspiciousAccountTransfer , Long> {
 
     List<SuspiciousAccountTransfer> findBySuspiciousTrueOrBlockedTrue();
-    Optional<SuspiciousAccountTransfer> findById(Integer id);
+    Optional<SuspiciousAccountTransfer> findById(Long id);
 
 }

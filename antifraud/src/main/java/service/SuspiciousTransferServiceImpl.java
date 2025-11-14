@@ -145,7 +145,7 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService{
         return toPhone.equals("79990000000");
     }
     //============== Method Unblock ================
-    private boolean unblockAccountTransfer(int transferId){
+    private boolean unblockAccountTransfer(long transferId){
         return transferAccountRepository.findById(transferId)
             .map(transfer -> {
             transfer.setBloked(false);
@@ -155,7 +155,7 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService{
         })
                 .orElse(false);
     }
-    private boolean unblockCardTransfer(int transferId) {
+    private boolean unblockCardTransfer(long transferId) {
         return transferCardRepository.findById(transferId)
                 .map(transfer -> {
                     transfer.setCardBlocked(false);
@@ -166,7 +166,7 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService{
                 .orElse(false);
     }
 
-    private boolean unblockPhoneTransfer(int transferId) {
+    private boolean unblockPhoneTransfer(long transferId) {
         return transferPhoneRepository.findById(transferId)
                 .map(transfer -> {
                     transfer.setBlocked(false);
