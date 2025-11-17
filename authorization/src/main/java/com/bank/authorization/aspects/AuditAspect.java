@@ -4,6 +4,9 @@ package com.bank.authorization.aspects;
 import com.bank.authorization.entities.User;
 import com.bank.authorization.services.AuditService;
 import com.bank.authorization.services.UserService;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -20,6 +23,8 @@ public class AuditAspect {
 
     private final AuditService auditService;
     private final UserService userService;
+    @PersistenceContext
+    private final EntityManager entityManager;
 
     @AfterReturning(
             "execution(void com.bank.authorization.services.UserServiceImpl.createNewUser(com.bank.authorization.entities.User)) && args(user)")
@@ -31,12 +36,12 @@ public class AuditAspect {
             value = "execution(com.bank.authorization.entities.User com.bank.authorization.services.UserServiceImpl.update(com.bank.authorization.entities.User, long)) && args(user,id)",
             argNames = "joinPoint,user,id")
     public Object afterUpdateAdvice(ProceedingJoinPoint joinPoint, User user, long id) throws Throwable {
-        Object targetMethod = null;
         User oldUser = userService.getUserById(id);
+        entityManager.detach(oldUser);
         try {
-            targetMethod = joinPoint.proceed();
-            auditService.addUpdate(oldUser, user);
-            return targetMethod;
+            User updatedUser = (User) joinPoint.proceed();
+            auditService.addUpdate(oldUser, updatedUser);
+            return updatedUser;
         } catch (Throwable e) {
             log.error("Ошибка аудита", e);
             throw e;

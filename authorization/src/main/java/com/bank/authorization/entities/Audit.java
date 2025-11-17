@@ -45,14 +45,12 @@ public class Audit {
     @Nullable
     private LocalDateTime modifiedAt;
     @Column(name = "new_entity_json", columnDefinition = "TEXT")
-    @Convert(converter = UserDtoConverter.class)
     @Nullable
-    private UserDto newEntityJson;
+    private String newEntityJson;
     @Column(name = "entity_json", columnDefinition = "TEXT")
-    @Convert(converter = UserDtoConverter.class)
-    private UserDto entityJson;
+    private String entityJson;
 
-    public Audit(String entityType, String operationType, String createdBy, LocalDateTime createdAt, UserDto entityJson) {
+    public Audit(String entityType, String operationType, String createdBy, LocalDateTime createdAt, String entityJson) {
         this.entityType = entityType;
         this.operationType = operationType;
         this.createdBy = createdBy;
@@ -60,7 +58,7 @@ public class Audit {
         this.entityJson = entityJson;
     }
 
-    public Audit(String entityType, String operationType, String createdBy, LocalDateTime createdAt, UserDto newEntityJson, UserDto entityJson) {
+    public Audit(String entityType, String operationType, String createdBy, LocalDateTime createdAt, String newEntityJson, String entityJson) {
         this.entityType = entityType;
         this.operationType = operationType;
         this.createdBy = createdBy;

@@ -44,6 +44,7 @@ public class JwtTokenUtils {
             log.info("Токен {} успешно верифицирован", decodedJWT.getSubject());
             return decodedJWT;
         } catch (JWTVerificationException e) {
+            log.error("Ошибка верификации токена", e);
             throw e;
         }
 
