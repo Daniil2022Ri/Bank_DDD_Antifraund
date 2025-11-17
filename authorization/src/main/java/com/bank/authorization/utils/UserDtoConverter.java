@@ -30,7 +30,8 @@ public class UserDtoConverter implements AttributeConverter<UserDto, String> {
         try {
             return s == null ? null : mapper.readValue(s, UserDto.class);
         } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
+            log.error("Ошибка конвертации в сущность", e);
+            throw new RuntimeException();
         }
     }
 }

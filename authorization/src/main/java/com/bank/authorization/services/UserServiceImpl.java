@@ -38,13 +38,16 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public User update(User updatedUser, long id) {
+        User existUser = getUserById(id);
         if (newProfileIdForUpdate(id, updatedUser)) {
-            updatedUser.setId(id);
-            updatedUser.setPassword(
-                    passwordEncoder.encode(
-                            updatedUser.getPassword()
-                    )
-            );
+            updatedUser.setId(existUser.getId());
+            if (!updatedUser.getPassword().equals(existUser.getPassword())) {
+                updatedUser.setPassword(
+                        passwordEncoder.encode(
+                                updatedUser.getPassword()
+                        )
+                );
+            }
             User user = userRepository.save(updatedUser);
             log.info("Пользователь с id {} обновлен", id);
             return user;
@@ -65,7 +68,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void createNewUser(User user) {
-        if (existUser(user.getProfileId())) {
+        if (existUserForCreate(user.getProfileId())) {
             log.error("Попытка создания существующего пользователя");
             throw new CustomValidException(String.format("Пользователь %d уже существует", user.getProfileId()));
         }
@@ -74,7 +77,7 @@ public class UserServiceImpl implements UserService {
         log.info("Пользователь {} успешно создан", user.getProfileId());
     }
 
-    private boolean existUser(long profileId) {
+    private boolean existUserForCreate(long profileId) {
         return userRepository.findByProfileId(profileId).isPresent();
     }
 

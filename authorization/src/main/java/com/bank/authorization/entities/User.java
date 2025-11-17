@@ -32,4 +32,10 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    public User(long profileId, String password, Role role) {
+        this.profileId = profileId;
+        this.password = password;
+        this.role = role;
+    }
+
 }
