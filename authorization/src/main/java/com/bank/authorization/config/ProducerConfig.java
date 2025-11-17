@@ -1,5 +1,6 @@
 package com.bank.authorization.config;
 
+import lombok.Generated;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
@@ -15,6 +16,7 @@ import java.util.Map;
 
 @Configuration
 @RequiredArgsConstructor
+@Generated
 public class ProducerConfig {
 
     private final KafkaProperties kafkaProperties;

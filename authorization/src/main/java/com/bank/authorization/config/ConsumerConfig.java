@@ -1,6 +1,7 @@
 package com.bank.authorization.config;
 
 import com.bank.authorization.handlers.KafkaExceptionHandler;
+import lombok.Generated;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
@@ -18,6 +19,7 @@ import org.springframework.validation.Validator;
 import java.util.HashMap;
 import java.util.Map;
 
+@Generated
 @Configuration
 @RequiredArgsConstructor
 public class ConsumerConfig implements KafkaListenerConfigurer {

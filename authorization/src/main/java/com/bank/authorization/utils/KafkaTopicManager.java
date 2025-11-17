@@ -2,6 +2,7 @@ package com.bank.authorization.utils;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import lombok.Generated;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.admin.AdminClient;
@@ -18,6 +19,7 @@ import java.util.concurrent.ExecutionException;
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@Generated
 public class KafkaTopicManager {
     private AdminClient adminClient;
     private final KafkaProperties kafkaProperties;
