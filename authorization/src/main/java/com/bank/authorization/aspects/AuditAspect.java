@@ -4,7 +4,6 @@ package com.bank.authorization.aspects;
 import com.bank.authorization.entities.User;
 import com.bank.authorization.services.AuditService;
 import com.bank.authorization.services.UserService;
-import jakarta.persistence.Entity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;

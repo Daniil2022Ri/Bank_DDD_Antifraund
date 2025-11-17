@@ -1,10 +1,7 @@
 package com.bank.authorization.entities;
 
-import com.bank.authorization.dtos.user.UserDto;
-import com.bank.authorization.utils.UserDtoConverter;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
