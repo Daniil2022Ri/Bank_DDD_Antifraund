@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
-//DTO для стандартизированного ответа об ошибке
 @Data
 @Builder
 @NoArgsConstructor

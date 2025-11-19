@@ -1,6 +1,8 @@
 package com.bank.account.util;
 
-//Enum для типов операций аудита
+import lombok.Getter;
+
+@Getter
 public enum OperationType {
     CREATE("CREATE"),
     UPDATE("UPDATE"),
@@ -10,9 +12,5 @@ public enum OperationType {
 
     OperationType(String value) {
         this.value = value;
-    }
-
-    public String getValue() {
-        return value;
     }
 }

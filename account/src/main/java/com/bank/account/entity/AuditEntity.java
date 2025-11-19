@@ -1,6 +1,12 @@
 package com.bank.account.entity;
 
-import jakarta.persistence.*;
+import com.bank.account.util.ApplicationConstants;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,8 +15,6 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
-//Сущность аудита для отслеживания изменений учетных записей
-//Фиксирует кто, когда и какие изменения внес
 @Entity
 @Table(name = "audit", schema = "account")
 @Data
@@ -18,20 +22,21 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AuditEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "entity_type", length = 40, nullable = false)
-    @NotNull(message = "Entity type cannot be null")
+    @NotNull(message = ApplicationConstants.ERROR_ENTITY_TYPE_NULL)
     private String entityType;
 
     @Column(name = "operation_type", length = 255, nullable = false)
-    @NotNull(message = "Operation type cannot be null")
+    @NotNull(message = ApplicationConstants.ERROR_OPERATION_TYPE_NULL)
     private String operationType;
 
     @Column(name = "created_by", length = 255, nullable = false)
-    @NotNull(message = "Created by cannot be null")
+    @NotNull(message = ApplicationConstants.ERROR_CREATED_BY_NULL)
     private String createdBy;
 
     @Column(name = "modified_by", length = 255)
@@ -48,6 +53,6 @@ public class AuditEntity {
     private String newEntityJson;
 
     @Column(name = "entity_json", columnDefinition = "TEXT", nullable = false)
-    @NotNull(message = "Entity JSON cannot be null")
+    @NotNull(message = ApplicationConstants.ERROR_ENTITY_JSON_NULL)
     private String entityJson;
 }

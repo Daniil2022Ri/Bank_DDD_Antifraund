@@ -5,6 +5,7 @@ import com.bank.account.entity.AccountEntity;
 import com.bank.account.exception.EntityNotFoundException;
 import com.bank.account.mapper.AccountMapper;
 import com.bank.account.repository.AccountRepository;
+import com.bank.account.util.ApplicationConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,7 +19,7 @@ public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository accountRepository;
     private final AccountMapper accountMapper;
-    private static final String ENTITY_NAME = "Account";
+    private final ApplicationConstants constants;
 
     @Override
     @Transactional
@@ -47,17 +48,15 @@ public class AccountServiceImpl implements AccountService {
         AccountEntity existingAccount = accountRepository.findById(id)
                 .orElseThrow(() -> {
                     log.error("Account with ID {} not found for update", id);
-                    return new EntityNotFoundException(ENTITY_NAME, id);
+                    return new EntityNotFoundException(constants.ENTITY_NAME_ACCOUNT, id);
                 });
 
-        // Проверяем уникальность номера счета, если он изменился
         if (!existingAccount.getAccountNumber().equals(accountDto.getAccountNumber()) &&
                 accountRepository.existsByAccountNumber(accountDto.getAccountNumber())) {
             log.info("Account with number {} already exists", accountDto.getAccountNumber());
             throw new IllegalArgumentException("Account with number " + accountDto.getAccountNumber() + " already exists");
         }
 
-        // Обновляем поля
         existingAccount.setAccountNumber(accountDto.getAccountNumber());
         existingAccount.setBankDetailsId(accountDto.getBankDetailsId());
         existingAccount.setMoney(accountDto.getMoney());
@@ -81,7 +80,7 @@ public class AccountServiceImpl implements AccountService {
         AccountEntity account = accountRepository.findById(id)
                 .orElseThrow(() -> {
                     log.error("Account with ID {} not found", id);
-                    return new EntityNotFoundException(ENTITY_NAME, id);
+                    return new EntityNotFoundException(constants.ENTITY_NAME_ACCOUNT, id);
                 });
 
         return accountMapper.toDto(account);
@@ -95,7 +94,7 @@ public class AccountServiceImpl implements AccountService {
         AccountEntity account = accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> {
                     log.error("Account with account number {} not found", accountNumber);
-                    return new EntityNotFoundException(ENTITY_NAME, "accountNumber", accountNumber);
+                    return new EntityNotFoundException(constants.ENTITY_NAME_ACCOUNT, "accountNumber", accountNumber);
                 });
 
         return accountMapper.toDto(account);
@@ -109,7 +108,7 @@ public class AccountServiceImpl implements AccountService {
         AccountEntity account = accountRepository.findByProfileId(profileId)
                 .orElseThrow(() -> {
                     log.error("Account with profile ID {} not found", profileId);
-                    return new EntityNotFoundException(ENTITY_NAME, "profileId", profileId);
+                    return new EntityNotFoundException(constants.ENTITY_NAME_ACCOUNT, "profileId", profileId);
                 });
 
         return accountMapper.toDto(account);
@@ -133,7 +132,7 @@ public class AccountServiceImpl implements AccountService {
 
         if (!accountRepository.existsById(id)) {
             log.error("Account with ID {} not found for deletion", id);
-            throw new EntityNotFoundException(ENTITY_NAME, id);
+            throw new EntityNotFoundException(constants.ENTITY_NAME_ACCOUNT, id);
         }
 
         accountRepository.deleteById(id);

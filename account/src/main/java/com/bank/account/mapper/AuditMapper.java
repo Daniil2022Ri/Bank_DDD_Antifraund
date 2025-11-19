@@ -6,7 +6,6 @@ import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 import java.util.List;
 
-//Маппер для преобразования между AuditEntity и AuditDto
 @Mapper(componentModel = "spring")
 public interface AuditMapper {
 

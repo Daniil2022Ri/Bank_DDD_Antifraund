@@ -6,7 +6,6 @@ import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 import java.util.List;
 
-//Маппер для преобразования между AccountEntity и AccountDto
 @Mapper(componentModel = "spring")
 public interface AccountMapper {
 

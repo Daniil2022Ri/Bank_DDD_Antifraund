@@ -2,6 +2,12 @@ server:
   port: 8085
   servlet:
     context-path: /api/account
+
+swagger:
+  server:
+    url: http://localhost:8085/api/account
+    description: Local Development Server
+
 management:
   server:
     port: 8185

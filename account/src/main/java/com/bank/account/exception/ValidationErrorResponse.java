@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-//DTO для ответа с ошибками валидации
 @Data
 @Builder
 @NoArgsConstructor
