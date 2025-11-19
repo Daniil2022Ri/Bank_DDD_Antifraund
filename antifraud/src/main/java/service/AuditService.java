@@ -1,20 +1,10 @@
 package service;
 
-import dto.AuditDto;
-import model.SuspiciousAccountTransfer;
-import model.SuspiciousCardTransfer;
-import model.SuspiciousPhoneTransfer;
-
-import java.math.BigDecimal;
-import java.util.List;
 
 public interface AuditService {
 
-    void logAccountTransferValidation(String fromAccount, String toAccount , BigDecimal amount , SuspiciousAccountTransfer accountResult);
-    void logCardTransferValidation(String fromCard, String toCard, BigDecimal amount, SuspiciousCardTransfer result);
-    void logPhoneTransferValidation(String fromPhone, String toPhone, BigDecimal amount, SuspiciousPhoneTransfer result);
-    void logUnblockOperation(String entityType, int transferId);
-    List<AuditDto> getAllAuditRecords();
-    List<AuditDto> getAuditRecordsByOperationType(String operationType);
-
+    void logCreate(String entityType, Object newEntity, String username);
+    void logUpdate(String entityType, Object oldEntity, Object newEntity, String username);
+    void logCreateOperation(String entityType, Object dto, Object result, String username);
+    void logUpdateOperation(String entityType, Long id, Object oldEntity, Object newEntity, String username);
 }

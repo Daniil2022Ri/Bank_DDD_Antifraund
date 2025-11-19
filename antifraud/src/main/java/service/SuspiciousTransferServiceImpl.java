@@ -3,191 +3,217 @@ package service;
 import dto.SuspiciousAccountTransferDto;
 import dto.SuspiciousCardTransferDto;
 import dto.SuspiciousPhoneTransferDto;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import mapers.SuspiciousTransferMapper;
 import model.SuspiciousAccountTransfer;
 import model.SuspiciousCardTransfer;
 import model.SuspiciousPhoneTransfer;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import repository.SuspiciousAccountTransferRepository;
 import repository.SuspiciousCardTransferRepository;
 import repository.SuspiciousPhoneTransferRepository;
 
-import java.math.BigDecimal;
+
+
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 @Service
 @Transactional
+@Slf4j
 @AllArgsConstructor
 public class SuspiciousTransferServiceImpl implements SuspiciousTransferService{
 
-    @Autowired
-    private final SuspiciousCardTransferRepository transferCardRepository;
-
-    @Autowired
-    private final SuspiciousPhoneTransferRepository transferPhoneRepository;
-
-    @Autowired
-    private final SuspiciousAccountTransferRepository transferAccountRepository;
-
-    @Autowired
-    private final AuditService auditService;
-
-    @Autowired
-    private final SuspiciousTransferMapper transferMapper;
-
-    //======================= validate suspicion (Account, Card, Phone) ===============
-    @Override
-    public SuspiciousAccountTransferDto validateAccountTransfer(String fromAccount, String toAccount, BigDecimal amount) {
-
-        SuspiciousAccountTransfer AccountTransfer = new SuspiciousAccountTransfer();
-        boolean isSuspicious = chekAccountSuspicious(fromAccount , toAccount, amount);
-        boolean isBlocked = checkAccountBlocked(fromAccount, toAccount);
-        AccountTransfer.setSuspicious(isSuspicious);
-        AccountTransfer.setBloked(isBlocked);
-        AccountTransfer.setSuspiciousReason(isSuspicious ? "Перевод крупной суммы между обычным счетом" : null);
-        AccountTransfer.setBlokedReason(isBlocked ? "Блокировка аккаунта" :null);
-        SuspiciousAccountTransfer save = transferAccountRepository.save(AccountTransfer);
-        auditService.logAccountTransferValidation(fromAccount , toAccount , amount , save);
-        return transferMapper.mappingToDtoSuspiciousAccount(save);
-    }
+    private final SuspiciousCardTransferRepository cardRepo;
+    private final SuspiciousPhoneTransferRepository phoneRepo;
+    private final SuspiciousAccountTransferRepository accountRepo;
+    private final SuspiciousTransferMapper mapper;
 
     @Override
-    public SuspiciousCardTransferDto validateCardTransfer(String fromCard, String toCard, BigDecimal amount) {
-        SuspiciousCardTransfer CardTransfer = new SuspiciousCardTransfer();
-        boolean isSuspicious = chekCardSuspicious(fromCard , toCard , amount);
-        boolean isBlocked = checkCardBloked(fromCard);
-        CardTransfer.setSuspicious(isSuspicious);
-        CardTransfer.setCardBlocked(isBlocked);
-        CardTransfer.setSuspiciousReason(isSuspicious ? "Подозрительная транзакция карты" : null);
-        CardTransfer.setBlockedReason(isBlocked ? "Карта заблокирована" : null);
-        SuspiciousCardTransfer save = transferCardRepository.save(CardTransfer);
-        auditService.logCardTransferValidation(fromCard, toCard, amount, save);
-        return mapCardToDto(save);
-    }
-
-    @Override
-    public SuspiciousPhoneTransferDto validatePhoneTransfer(String fromPhone, String toPhone, BigDecimal amount) {
-        SuspiciousPhoneTransfer PhoneTransfer = new SuspiciousPhoneTransfer();
-        boolean isSuspicious = checkPhoneSuspicious(fromPhone , toPhone , amount);
-        boolean isBlocked = checkPhoneBlocked(toPhone);
-        PhoneTransfer.setSuspicious(isSuspicious);
-        PhoneTransfer.setBlocked(isBlocked);
-        PhoneTransfer.setSuspiciousReason(isSuspicious ? "Подозрительная активность Телефона" : null);
-        PhoneTransfer.setBlockedReason(isBlocked ? "Телефон заблокирован" : null);
-        SuspiciousPhoneTransfer save = transferPhoneRepository.save(PhoneTransfer);
-        auditService.logPhoneTransferValidation(fromPhone, toPhone , amount , save);
-        return transferMapper.mappingToDtoSuspiciousPhone(save);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<SuspiciousAccountTransferDto> getSuspiciousAccountTransfers() {
-        return transferAccountRepository.findBySuspiciousTrueOrBlockedTrue()
-                .stream().map(transferMapper::mappingToDtoSuspiciousAccount)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<SuspiciousCardTransferDto> getSuspiciousCardTransfers() {
-        return transferCardRepository.findBySuspiciousTrueOrCardBlockedTrue()
-                .stream().map(this::mapCardToDto)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<SuspiciousPhoneTransferDto> getSuspiciousPhoneTransfers() {
-        return transferPhoneRepository.findBySuspiciousTrueOrBlockedTrue()
-                .stream().map(transferMapper::mappingToDtoSuspiciousPhone)
-                .collect(Collectors.toList());
-    }
-
-    //=================================== Transfer ====================
-    @Override
-    public boolean unblockTransfer(String transferType, int transferId) {
-        boolean result = switch (transferType.toLowerCase()){
-            case "account" -> unblockAccountTransfer(transferId);
-            case "card" -> unblockCardTransfer(transferId);
-            case "phone" -> unblockPhoneTransfer(transferId);
-            default -> false;
-        };
-        if(result){
-            auditService.logUnblockOperation(transferType , transferId);
+    public SuspiciousCardTransferDto createCard(SuspiciousCardTransferDto CardDto) {
+        log.info("Создание Подозрительной транзакции Карты: {}" , CardDto.getId());
+        try{
+            SuspiciousCardTransfer entity = mapper.toCardEntity(CardDto);
+            log.info("Детали создания подозрительной транзакции Карты: id={} , blockedReason={} ", CardDto.getId() ,CardDto.getBlockedReason());
+            return mapper.toCardDto(cardRepo.save(entity));
+        }catch(Exception errorMassage){
+            log.error("Ошибка при создании подозрительно транзакции карты: {}" ,
+                    CardDto.getId() , errorMassage);
+            throw errorMassage;
         }
-        return result;
+    }
+
+    @Override
+    public SuspiciousPhoneTransferDto createPhone(SuspiciousPhoneTransferDto PhoneDto) {
+        log.info("Создание подозрительной транзакции Телефона: {}" ,PhoneDto.getId() );
+        try{
+            SuspiciousPhoneTransfer entity = mapper.toPhoneEntity(PhoneDto);
+            log.info("Детали создания подозрительной транзакции Телефона: ip={}" ,PhoneDto.getId());
+            return mapper.toPhoneDto(phoneRepo.save(entity));
+        } catch (Exception errorMassage) {
+            log.error("Ошибка при создании подозрительной транзакции Телефона: ip={}" , PhoneDto.getId(), errorMassage);
+            throw errorMassage;
+        }
+
+    }
+
+    @Override
+    public SuspiciousAccountTransferDto createAccount(SuspiciousAccountTransferDto AccountDto) {
+        log.info("Создание подозрительной транзакции Аккаунта: id={}" , AccountDto.getId());
+        try{
+            SuspiciousAccountTransfer entity = mapper.toAccountEntity(AccountDto);
+            log.info("Детали создания подозрительной транзакции Аккаунта: id={}" , AccountDto.getId());
+            return mapper.toAccountDto(accountRepo.save(entity));
+        } catch (Exception errorMassage) {
+            log.error("Ошбика при создании подозрительной транзакции Аккаунта: ip={}" , AccountDto.getId(),errorMassage);
+            throw errorMassage;
+        }
+
+    }
+
+    @Override
+    public SuspiciousCardTransferDto updateCard(Long id, SuspiciousCardTransferDto CardDto) {
+        log.info("Обновление данных подозрительной транзакции Карты: id={}" , CardDto.getId());
+        SuspiciousCardTransfer entity = cardRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Подозрительный перевод на карту не найден: " + id));
+        try{
+            entity.setBlocked(CardDto.isBlocked());
+            entity.setSuspicious(CardDto.isSuspicious());
+            entity.setBlockedReason(CardDto.getBlockedReason());
+            entity.setSuspiciousReason(CardDto.getSuspiciousReason());
+            log.info("Обновление Данных Карты: id={} , блокировка={}, Причина Блокировки={} , Причина Подозрительности={}",
+                    CardDto.getId(), CardDto.isBlocked(), CardDto.isSuspicious() , CardDto.getBlockedReason() , CardDto.getSuspiciousReason());
+            return mapper.toCardDto(cardRepo.save(entity));
+        }catch (Exception errorMassage){
+            log.error("Ошибка Обновления данных Карты: id={}", CardDto.getId() , errorMassage);
+            throw errorMassage;
+        }
+
+    }
+
+    @Override
+    public SuspiciousPhoneTransferDto updatePhone(Long id, SuspiciousPhoneTransferDto PhoneDto) {
+        log.info("Обновление данных подозрительных транзакций Телефона: id={}", PhoneDto.getId());
+        SuspiciousPhoneTransfer entity = phoneRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Подозрительный перевод на телефон не найден: " + id));
+        try{
+            log.info("Обновление Данных Телефона: id={} , Блокировка={} , Причина Блокировки={} , Причина Подозрительности={}",
+                    PhoneDto.getId() , PhoneDto.isBlocked() , PhoneDto.isSuspicious() , PhoneDto.getBlockedReason() , PhoneDto.getSuspiciousReason());
+            entity.setBlocked(PhoneDto.isBlocked());
+            entity.setSuspicious(PhoneDto.isSuspicious());
+            entity.setBlockedReason(PhoneDto.getBlockedReason());
+            entity.setSuspiciousReason(PhoneDto.getSuspiciousReason());
+            return mapper.toPhoneDto(phoneRepo.save(entity));
+        }catch (Exception errorMassage){
+            log.error("Ошибка Обновления Данных Телефона: id={}" , PhoneDto.getId() , errorMassage);
+            throw errorMassage;
+        }
+
+    }
+
+    @Override
+    public SuspiciousAccountTransferDto updateAccount(Long id, SuspiciousAccountTransferDto AccountDto) {
+        SuspiciousAccountTransfer entity = accountRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Подозрительный перевод на аккаунт не найден: " + id));
+        try{
+            log.info("Обновление Данных Аккаунта: id={} , Блокировка={} , Причина Блокировки={} , Причина Подозрительности={}",
+                    AccountDto.getId() , AccountDto.isBlocked() , AccountDto.isSuspicious() , AccountDto.getBlockedReason() , AccountDto.getSuspiciousReason());
+            entity.setBlocked(AccountDto.isBlocked());
+            entity.setSuspicious(AccountDto.isSuspicious());
+            entity.setBlockedReason(AccountDto.getBlockedReason());
+            entity.setSuspiciousReason(AccountDto.getSuspiciousReason());
+            return mapper.toAccountDto(accountRepo.save(entity));
+        }catch(Exception errorMassage){
+            log.error("Ошибка Обновление Данных Аккаунта: id={}",AccountDto.getId() , errorMassage);
+            throw errorMassage;
+        }
+
     }
 
 
-    //================= Method chekSuspiciounsTransactions ================
-    private boolean chekAccountSuspicious(String fromAccount , String toAccount, BigDecimal amount){
-        return amount.compareTo(new BigDecimal("10000")) > 0;
+
+    @Override
+    public void deleteSuspiciousTransfer(Long id, String type) {
+        log.info("Удаление Подозрительных транзакций");
+        switch (type.toLowerCase()) {
+            case "card" -> cardRepo.deleteById(id);
+            case "phone" -> phoneRepo.deleteById(id);
+            case "account" -> accountRepo.deleteById(id);
+            default -> throw new IllegalArgumentException("Ошибка запроса удаления: " + type);
+        }
     }
 
-    private boolean checkAccountBlocked(String fromAccount, String toAccount){
-        return fromAccount.startsWith("999") || toAccount.startsWith("999");
+    @Override
+    public List<?> getAll(String type) {
+        log.info("Получение всех подозрительных транзакций");
+        return switch (type.toLowerCase()) {
+            case "card" -> cardRepo.findAll().stream().map(mapper::toCardDto).toList();
+            case "phone" -> phoneRepo.findAll().stream().map(mapper::toPhoneDto).toList();
+            case "account" -> accountRepo.findAll().stream().map(mapper::toAccountDto).toList();
+            default -> throw new IllegalArgumentException("Ошибка запроса на получение:" + type);
+        };
     }
 
-    private boolean chekCardSuspicious(String fromCard, String toCard, BigDecimal amount){
-        return amount.compareTo(new BigDecimal("50000")) > 0;
-    }
-    private boolean checkCardBloked(String fromCard){
-        return fromCard.endsWith("0000");
-    }
-    private boolean checkPhoneSuspicious(String fromPhone, String toPhone, BigDecimal amount) {
-        return amount.compareTo(new BigDecimal("10000")) > 0;
-    }
-    private boolean checkPhoneBlocked(String toPhone) {
-        return toPhone.equals("79990000000");
-    }
-    //============== Method Unblock ================
-    private boolean unblockAccountTransfer(long transferId){
-        return transferAccountRepository.findById(transferId)
-            .map(transfer -> {
-            transfer.setBloked(false);
-            transfer.setBlokedReason("Разблокировка Аккаунта");
-            transferAccountRepository.save(transfer);
-            return true;
-        })
-                .orElse(false);
-    }
-    private boolean unblockCardTransfer(long transferId) {
-        return transferCardRepository.findById(transferId)
-                .map(transfer -> {
-                    transfer.setCardBlocked(false);
-                    transfer.setBlockedReason("Разблокировка Карты");
-                    transferCardRepository.save(transfer);
-                    return true;
-                })
-                .orElse(false);
+    @Override
+    public Object getById(Long id, String type) {
+        log.info("Получение по id:");
+        return switch (type.toLowerCase()) {
+            case "card" -> mapper.toCardDto(cardRepo.findById(id).orElseThrow(() -> new EntityNotFoundException("Карта не найдена")));
+            case "phone" -> mapper.toPhoneDto(phoneRepo.findById(id).orElseThrow(() -> new EntityNotFoundException("Телефон не найден")));
+            case "account" -> mapper.toAccountDto(accountRepo.findById(id).orElseThrow(() -> new EntityNotFoundException("Аккаунт не найден")));
+            default -> throw new IllegalArgumentException("Ошибка запроса на получение по ID:" + type);
+        };
     }
 
-    private boolean unblockPhoneTransfer(long transferId) {
-        return transferPhoneRepository.findById(transferId)
-                .map(transfer -> {
-                    transfer.setBlocked(false);
-                    transfer.setBlockedReason("Разблокировка Телефона");
-                    transferPhoneRepository.save(transfer);
-                    return true;
-                })
-                .orElse(false);
+
+
+    @Override
+    public List<SuspiciousCardTransferDto> getAllCards() {
+        log.info("Получение всех подозрительных карточных транзакций");
+        return cardRepo.findAll().stream()
+                .map(mapper::toCardDto)
+                .toList();
     }
 
-    //=========== Action Transfer (Card,Phone,Account) ============
-
-
-    //=========== Mapping Card ============
-    private SuspiciousCardTransferDto mapCardToDto(SuspiciousCardTransfer entity) {
-        SuspiciousCardTransferDto dto = new SuspiciousCardTransferDto();
-        dto.setId(entity.getId());
-        dto.setBlocked(entity.isCardBlocked());
-        dto.setSuspicious(entity.isSuspicious());
-        dto.setBlockedReason(entity.getBlockedReason());
-        dto.setSuspiciousReason(entity.getSuspiciousReason());
-        return dto;
+    @Override
+    public List<SuspiciousPhoneTransferDto> getAllPhones() {
+        log.info("Получение всех подозрительных телефонных транзакций");
+        return phoneRepo.findAll().stream()
+                .map(mapper::toPhoneDto)
+                .toList();
     }
+
+    @Override
+    public List<SuspiciousAccountTransferDto> getAllAccounts() {
+        log.info("Получение всех подозрительных аккаунтных транзакций");
+        return accountRepo.findAll().stream()
+                .map(mapper::toAccountDto)
+                .toList();
+    }
+
+    @Override
+    public SuspiciousCardTransferDto getCardById(Long id) {
+        log.info("Получение карточной транзакции по ID: {}", id);
+        return mapper.toCardDto(cardRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Карта не найдена")));
+    }
+
+    @Override
+    public SuspiciousPhoneTransferDto getPhoneById(Long id) {
+        log.info("Получение телефонной транзакции по ID: {}", id);
+        return mapper.toPhoneDto(phoneRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Телефон не найден")));
+    }
+
+    @Override
+    public SuspiciousAccountTransferDto getAccountById(Long id) {
+        log.info("Получение аккаунтной транзакции по ID: {}", id);
+        return mapper.toAccountDto(accountRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Аккаунт не найден")));
+    }
+
+
 }
