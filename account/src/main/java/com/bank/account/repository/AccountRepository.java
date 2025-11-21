@@ -7,10 +7,7 @@ import java.util.Optional;
 
 @Repository
 public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
-
     Optional<AccountEntity> findByAccountNumber(Integer accountNumber);
-
     boolean existsByAccountNumber(Integer accountNumber);
-
     Optional<AccountEntity> findByProfileId(Integer profileId);
 }

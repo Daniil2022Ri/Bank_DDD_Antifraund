@@ -5,8 +5,7 @@ import lombok.Getter;
 @Getter
 public enum OperationType {
     CREATE("CREATE"),
-    UPDATE("UPDATE"),
-    DELETE("DELETE");
+    UPDATE("UPDATE");
 
     private final String value;
 

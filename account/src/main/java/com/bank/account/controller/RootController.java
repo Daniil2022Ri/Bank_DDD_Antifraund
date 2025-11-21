@@ -21,8 +21,8 @@ public class RootController {
     @Operation(summary = "Проверка здоровья сервиса")
     public ResponseEntity<Map<String, String>> health() {
         return ResponseEntity.ok(Map.of(
-                "status", constants.HEALTH_STATUS_UP,
-                "service", constants.SERVICE_NAME
+                constants.HEALTH_STATUS_KEY, constants.HEALTH_STATUS_UP,
+                constants.HEALTH_SERVICE_KEY, constants.SERVICE_NAME
         ));
     }
 
