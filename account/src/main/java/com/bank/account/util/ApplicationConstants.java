@@ -6,13 +6,12 @@ import org.springframework.stereotype.Component;
 public class ApplicationConstants {
 
     public static final String ENTITY_TYPE_ACCOUNT = "ACCOUNT";
+
     public static final String ENTITY_NAME_ACCOUNT = "Account";
-    public static final String HEALTH_STATUS_KEY = "status";
-    public static final String HEALTH_SERVICE_KEY = "service";
+    //public static final String ENTITY_NAME_AUDIT = "Audit";
 
     public static final String DEFAULT_SYSTEM_USER = "system";
     public static final String SERVICE_NAME = "Account Service";
-    public static final String CREATE_METHOD = "create";
 
     public static final String ERROR_ACCOUNT_NUMBER_NULL = "Account number cannot be null";
     public static final String ERROR_BANK_DETAILS_NULL = "Bank details ID cannot be null";
@@ -27,6 +26,20 @@ public class ApplicationConstants {
     public static final String AUDIT_LOGGED_FORMAT = "Audit logged for {} operation on account ID: {}";
     public static final String AUDIT_ERROR_FORMAT = "Error while logging audit: {}";
     public static final String AUDIT_SAVED_FORMAT = "Audit record saved successfully. ID: {}, Operation: {}";
+
+//    public static final String ACCOUNT_CREATE_FORMAT = "Creating new account with account number: {}";
+//    public static final String ACCOUNT_EXISTS_FORMAT = "Account with number {} already exists";
+//    public static final String ACCOUNT_CREATED_FORMAT = "Account created successfully. ID: {}, Account Number: {}";
+//    public static final String ACCOUNT_UPDATE_FORMAT = "Updating account with ID: {}";
+//    public static final String ACCOUNT_NOT_FOUND_FORMAT = "Account with ID {} not found";
+//    public static final String ACCOUNT_UPDATED_FORMAT = "Account updated successfully. ID: {}, New Balance: {}";
+//    public static final String ACCOUNT_FIND_ID_FORMAT = "Finding account by ID: {}";
+//    public static final String ACCOUNT_FIND_NUMBER_FORMAT = "Finding account by account number: {}";
+//    public static final String ACCOUNT_FIND_PROFILE_FORMAT = "Finding account by profile ID: {}";
+//    public static final String ACCOUNT_FIND_ALL = "Finding all accounts";
+//    public static final String ACCOUNT_FOUND_COUNT_FORMAT = "Found {} accounts";
+//    public static final String ACCOUNT_DELETE_FORMAT = "Deleting account with ID: {}";
+//    public static final String ACCOUNT_DELETED_FORMAT = "Account with ID {} deleted successfully";
 
     public static final String ERROR_NOT_FOUND = "Not Found";
     public static final String ERROR_VALIDATION_FAILED = "Validation Failed";

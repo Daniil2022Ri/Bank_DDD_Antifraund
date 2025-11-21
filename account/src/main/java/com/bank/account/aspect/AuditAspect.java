@@ -5,12 +5,16 @@ import com.bank.account.entity.AccountEntity;
 import com.bank.account.service.AuditService;
 import com.bank.account.service.CurrentUserService;
 import com.bank.account.util.ApplicationConstants;
+import com.bank.account.util.JsonUtil;
+import com.bank.account.util.OperationType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
 
 @Aspect
 @Component
@@ -31,16 +35,31 @@ public class AuditAspect {
         try {
             String methodName = joinPoint.getSignature().getName();
             String currentUser = currentUserService.getCurrentUser();
+            OperationType operationType = methodName.equals("create") ?
+                    OperationType.CREATE : OperationType.UPDATE;
 
             if (result instanceof AccountEntity account) {
-                AuditDto auditDto = auditService.buildAuditDto(account, methodName, currentUser);
+                AuditDto auditDto = buildAuditDto(account, operationType, currentUser);
                 auditService.save(auditDto);
 
                 log.info(constants.AUDIT_LOGGED_FORMAT,
-                        methodName, account.getId());
+                        operationType.getValue(), account.getId());
             }
         } catch (Exception e) {
             log.error(constants.AUDIT_ERROR_FORMAT, e.getMessage(), e);
         }
+    }
+
+    private AuditDto buildAuditDto(AccountEntity account, OperationType operationType, String currentUser) {
+        return AuditDto.builder()
+                .entityType(constants.ENTITY_TYPE_ACCOUNT)
+                .operationType(operationType.getValue())
+                .createdBy(currentUser)
+                .modifiedBy(operationType == OperationType.UPDATE ? currentUser : null)
+                .createdAt(LocalDateTime.now())
+                .modifiedAt(operationType == OperationType.UPDATE ? LocalDateTime.now() : null)
+                .entityJson(JsonUtil.toJson(account))
+                .newEntityJson(operationType == OperationType.UPDATE ? JsonUtil.toJson(account) : null)
+                .build();
     }
 }
