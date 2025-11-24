@@ -19,3 +19,4 @@ public class CurrentUserServiceImpl implements CurrentUserService {
         return applicationConstants.DEFAULT_SYSTEM_USER;
     }
 }
+

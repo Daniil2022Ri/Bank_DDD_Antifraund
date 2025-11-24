@@ -11,3 +11,4 @@ public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
     boolean existsByAccountNumber(Integer accountNumber);
     Optional<AccountEntity> findByProfileId(Integer profileId);
 }
+

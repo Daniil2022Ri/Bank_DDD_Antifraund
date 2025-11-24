@@ -12,3 +12,4 @@ public interface AccountService {
     List<AccountDto> findAll();
     void delete(Long id);
 }
+

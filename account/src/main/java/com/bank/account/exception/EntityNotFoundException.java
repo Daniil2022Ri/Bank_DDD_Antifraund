@@ -13,3 +13,4 @@ public class EntityNotFoundException extends RuntimeException {
         super(String.format(NOT_FOUND_BY_FIELD_FORMAT, entityName, fieldName, fieldValue));
     }
 }
+

@@ -13,3 +13,4 @@ public enum OperationType {
         this.value = value;
     }
 }
+

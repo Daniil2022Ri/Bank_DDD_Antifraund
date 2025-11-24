@@ -11,3 +11,4 @@ public interface AccountMapper {
     AccountEntity toEntity(AccountDto dto);
     List<AccountDto> toDtoList(List<AccountEntity> entities);
 }
+

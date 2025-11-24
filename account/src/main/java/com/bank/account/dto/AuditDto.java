@@ -48,3 +48,4 @@ public class AuditDto {
     @Schema(description = "JSON состояния сущности", required = true)
     private String entityJson;
 }
+
