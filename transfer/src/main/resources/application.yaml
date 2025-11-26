@@ -3,3 +3,18 @@ spring:
     name: transfer-app
   profiles:
     active: local
+app:
+  kafka:
+    enabled: true
+    host: ${kafka_bootstrap_servers:192.168.0.121:9092}
+    topic: test_topic
+    max-poll-record: 1000
+    consumer-group-id: user-consumer-test
+
+  audit:
+    user-header: "X-User"
+    default-principal: "anonymous"
+    serialization-error-message: '{"error":"serialization_failed"}'
+
+server:
+  port: 8085
