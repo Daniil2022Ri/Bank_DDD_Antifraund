@@ -47,5 +47,23 @@ public class ApplicationConstants {
     public static final String API_DESCRIPTION_ACCOUNT = "API для управления банковскими счетами";
 
     private ApplicationConstants() {}
+
+    public String getErrorNotFound() {return ERROR_NOT_FOUND;}
+    public String getErrorValidationFailed() {return ERROR_VALIDATION_FAILED;}
+    public String getErrorAccountNumberNull() {return ERROR_ACCOUNT_NUMBER_NULL;}
+    public String getErrorBankDetailsNull() {return ERROR_BANK_DETAILS_NULL;}
+    public String getErrorMoneyNegative() {return ERROR_MONEY_NEGATIVE;}
+    public String getErrorPassportNull() {return ERROR_PASSPORT_NULL;}
+    public String getErrorProfileNull() {return ERROR_PROFILE_NULL;}
+    public String getHealthStatusKey() {return HEALTH_STATUS_KEY;}
+    public String getHealthServiceKey() {return HEALTH_SERVICE_KEY;}
+    public String getHealthStatusUp() {return HEALTH_STATUS_UP;}
+    public String getServiceName() {return SERVICE_NAME;}
+    public String getRootMessage() {return ROOT_MESSAGE;}
+    public String getErrorBadRequest() {return ERROR_BAD_REQUEST;}
+    public String getErrorInternalServerError() {return ERROR_INTERNAL_SERVER_ERROR;}
+    public String getErrorUnexpectedError() {return ERROR_UNEXPECTED_ERROR;}
+    public String getEntityTypeAccount() {return ENTITY_TYPE_ACCOUNT;}
+    public String getCreateMethod() {return CREATE_METHOD;}
 }
 
