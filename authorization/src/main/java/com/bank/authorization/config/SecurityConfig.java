@@ -16,6 +16,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import static com.bank.authorization.utils.ApplicationConstants.ENDPOINT_ACTUATOR_ALL;
+import static com.bank.authorization.utils.ApplicationConstants.ENDPOINT_AUTH;
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -33,7 +36,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/auth").permitAll()
+                        .requestMatchers(ENDPOINT_AUTH).permitAll()
+                        .requestMatchers(ENDPOINT_ACTUATOR_ALL).permitAll()
                         .anyRequest().authenticated()
                 )
                 .csrf(CsrfConfigurer::disable)

@@ -13,13 +13,6 @@ public class ValidatorUniqueProfile implements ConstraintValidator<ValidUniquePr
 
     @Override
     public boolean isValid(Long aLong, ConstraintValidatorContext context) {
-        if (userRepository.existsByProfileId(aLong)) {
-            context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate("Такой Profile id существует")
-                    .addPropertyNode("profile")
-                    .addConstraintViolation();
-            return false;
-        }
-        return true;
+        return !userRepository.existsByProfileId(aLong);
     }
 }

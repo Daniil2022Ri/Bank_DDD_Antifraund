@@ -1,7 +1,8 @@
 package com.bank.authorization.aspects;
 
 
-import com.bank.authorization.entities.User;
+import com.bank.authorization.dtos.user.UserDto;
+import com.bank.authorization.dtos.user.UserDtoForUpdate;
 import com.bank.authorization.services.AuditService;
 import com.bank.authorization.services.UserService;
 import jakarta.persistence.EntityManager;
@@ -26,18 +27,18 @@ public class AuditAspect {
     private final EntityManager entityManager;
 
     @AfterReturning(
-            "execution(void com.bank.authorization.services.UserServiceImpl.createNewUser(com.bank.authorization.entities.User)) && args(user)")
-    public void afterCreateNewUserAdvice(User user) {
+            "execution(void com.bank.authorization.services.UserServiceImpl.save(com.bank.authorization.dtos.user.UserDto)) && args(user)")
+    public void afterCreateNewUserAdvice(UserDto user) {
         auditService.addCreate(user);
     }
 
     @Around(
-            value = "execution(com.bank.authorization.entities.User com.bank.authorization.services.UserServiceImpl.update(com.bank.authorization.entities.User, long)) && args(user,id)",
+            value = "execution(com.bank.authorization.dtos.user.UserDto com.bank.authorization.services.UserServiceImpl.update(com.bank.authorization.dtos.user.UserDtoForUpdate, long)) && args(user,id)",
             argNames = "joinPoint,user,id")
-    public Object afterUpdateAdvice(ProceedingJoinPoint joinPoint, User user, long id) throws Throwable {
-        User oldUser = userService.getUserById(id);
+    public Object afterUpdateAdvice(ProceedingJoinPoint joinPoint, UserDtoForUpdate user, long id) throws Throwable {
+        UserDto oldUser = userService.findById(id);
         entityManager.detach(oldUser);
-        User updatedUser = (User) joinPoint.proceed();
+        UserDto updatedUser = (UserDto) joinPoint.proceed();
         try {
             auditService.addUpdate(oldUser, updatedUser);
             return updatedUser;

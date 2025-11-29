@@ -25,16 +25,15 @@ public class Audit {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
-    @Column(name = "entity_type")
+    @Column(name = "entity_type", nullable = false)
     private String entityType;
-    @Column(name = "operation_type")
+    @Column(name = "operation_type", nullable = false)
     private String operationType;
-    @Column(name = "created_by")
+    @Column(name = "created_by", nullable = false)
     private String createdBy;
     @Column(name = "modified_by")
-    @Nullable
     private String modifiedBy;
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;
     @Column(name = "modified_at")
@@ -44,7 +43,7 @@ public class Audit {
     @Column(name = "new_entity_json", columnDefinition = "TEXT")
     @Nullable
     private String newEntityJson;
-    @Column(name = "entity_json", columnDefinition = "TEXT")
+    @Column(name = "entity_json", columnDefinition = "TEXT", nullable = false)
     private String entityJson;
 
     public Audit(String entityType, String operationType, String createdBy, LocalDateTime createdAt, String entityJson) {

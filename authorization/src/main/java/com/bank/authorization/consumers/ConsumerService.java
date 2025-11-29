@@ -7,9 +7,7 @@ import com.bank.authorization.dtos.events.UserGetEvent;
 import com.bank.authorization.dtos.events.UserGetResponse;
 import com.bank.authorization.dtos.events.UserUpdateEvent;
 import com.bank.authorization.dtos.user.UserDto;
-import com.bank.authorization.entities.User;
 import com.bank.authorization.exceptions.UnknownEventException;
-import com.bank.authorization.mappers.UserMapper;
 import com.bank.authorization.services.UserService;
 import com.bank.authorization.utils.EventType;
 import jakarta.validation.Valid;
@@ -23,22 +21,20 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static com.bank.authorization.utils.ApplicationConstants.STATUS_ERROR;
+import static com.bank.authorization.utils.ApplicationConstants.STATUS_OK;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class ConsumerService {
-    private final String STATUS_OK = "OK";
-    private final String STATUS_ERROR = "ERROR";
     private final UserService userService;
-    private final UserMapper userMapper;
 
     @KafkaListener(topics = "user.create", containerFactory = "containerFactoryForCreate")
     public void create(@Valid UserCreatedEvent userCreatedEvent) {
         log.info("Сообщение из топика user.create в обработке");
         chekAction(userCreatedEvent);
-        userService.createNewUser(
-                userMapper.toEntity(userCreatedEvent.getData())
-        );
+        userService.save(userCreatedEvent.getData());
         log.info("Обработка сообщение из топика user.create успешно выполнено");
     }
 
@@ -47,8 +43,7 @@ public class ConsumerService {
         log.info("Сообщение из топика user.update в обработке");
         chekAction(userUpdateEvent);
         userService.update(
-                userMapper.toEntityForUpdate(
-                        userUpdateEvent.getData()),
+                userUpdateEvent.getData(),
                 userUpdateEvent.getUserIdForUpdate()
         );
         log.info("Обработка сообщение из топика user.update успешно выполнено");
@@ -69,15 +64,13 @@ public class ConsumerService {
         chekAction(userGetEvent);
         switch (userGetEvent.getAction()) {
             case GET:
-                User user = userService.getUserById(userGetEvent.getUserIdForSearch());
+                UserDto user = userService.findById(userGetEvent.getUserIdForSearch());
                 log.info("Отправление запрошенного пользователя");
                 return new UserGetResponse(userGetEvent.getRequestId(), STATUS_OK,
-                        Collections.singletonList(userMapper.toDto(user)));
+                        Collections.singletonList(user));
             case GET_ALL:
-                List<UserDto> users = userService.getAllUsers()
-                        .stream().map(userMapper::toDto).toList();
+                List<UserDto> users = userService.findAll();
                 log.info("Отправление запрошенных пользователей");
-
                 return new UserGetResponse(userGetEvent.getRequestId(), STATUS_OK, users);
             default:
                 log.warn("Неизвестный запрос");

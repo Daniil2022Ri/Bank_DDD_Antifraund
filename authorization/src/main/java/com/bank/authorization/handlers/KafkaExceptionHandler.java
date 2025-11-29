@@ -2,6 +2,7 @@ package com.bank.authorization.handlers;
 
 import com.bank.authorization.exceptions.CustomValidException;
 import com.bank.authorization.exceptions.UnknownEventException;
+import com.bank.authorization.utils.ApplicationConstants;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.Consumer;
@@ -20,11 +21,12 @@ import org.springframework.stereotype.Component;
 
 import java.util.stream.Collectors;
 
+import static com.bank.authorization.utils.ApplicationConstants.*;
+
 @Component
 @Slf4j
 public class KafkaExceptionHandler implements CommonErrorHandler {
 
-    private static final int MAX_RETRY = 3;
     private int retryCount = 0; //лучше мапу для параллельной работы
 
     @Override
@@ -54,17 +56,17 @@ public class KafkaExceptionHandler implements CommonErrorHandler {
         } else if (isTemporary(exception)) {
             return handleTemporaryException(exception, record);
         }
-        log.error("Ошибка при обработке сообщения из топика {}:{}", record.topic(), exception.getMessage(), exception);
+        log.error(ERROR_KAFKA_HANDLER, record.topic(), exception.getMessage(), exception);
         return true;
     }
 
     private boolean handleEntityNotFoundException(EntityNotFoundException e, ConsumerRecord<?, ?> record) {
-        log.error("Ошибка при обработке сообщения: {}", e.getMessage(), e);
+        log.error(ERROR_KAFKA_HANDLER, record.topic(), e.getMessage(), e);
         return true;
     }
 
     private boolean handleUnknownEventException(UnknownEventException e, ConsumerRecord<?, ?> record) {
-        log.error("Ошибка при обработке сообщения из топика {}: {}", record.topic(), e.getMessage(), e);
+        log.error(ERROR_KAFKA_HANDLER, record.topic(), e.getMessage(), e);
         return true;
     }
 
@@ -72,14 +74,14 @@ public class KafkaExceptionHandler implements CommonErrorHandler {
         String errorMessage = e.getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map(error -> String.format("%s: %s", error.getField(), error.getDefaultMessage()))
-                .collect(Collectors.joining(", "));
+                .map(error -> String.format(PATTERN_FOR_FIELD_ERROR, error.getField(), error.getDefaultMessage()))
+                .collect(Collectors.joining(FOR_JOINING));
         log.error("Ошибка валидации. {}", errorMessage, e);
         return true;
     }
 
     private boolean handleCustomValidException(CustomValidException e, ConsumerRecord<?, ?> record) {
-        log.error("Ошибка при обработке сообщения из топика {}: {}", record.topic(), e.getMessage(), e);
+        log.error(ERROR_KAFKA_HANDLER, record.topic(), e.getMessage(), e);
         return true;
     }
 
@@ -87,7 +89,7 @@ public class KafkaExceptionHandler implements CommonErrorHandler {
         if (isTemporary(e)) {
             return handleTemporaryException(e, record);
         }
-        log.error("Ошибка обработки сообщения {}", e.getMessage(), e);
+        log.error(ERROR_KAFKA_HANDLER, record.topic(), e.getMessage(), e);
         return true;
     }
 
@@ -99,7 +101,7 @@ public class KafkaExceptionHandler implements CommonErrorHandler {
                     retryCount, MAX_RETRY, record.topic(), e.getMessage());
             return false;
         } else {
-            log.error("Ошибка обработки сообщения из топика {}: повторные попытки исчерпаны", record.topic(), e);
+            log.error(ERROR_KAFKA_HANDLER, record.topic(), e.getMessage(), e);
             retryCount = 0;
             return true;
         }
@@ -126,7 +128,7 @@ public class KafkaExceptionHandler implements CommonErrorHandler {
     public void handleOtherException(Exception thrownException, Consumer<?, ?> consumer, MessageListenerContainer container, boolean batchListener) {
         if (thrownException instanceof RecordDeserializationException) {
             RecordDeserializationException exp = (RecordDeserializationException) thrownException;
-            log.warn("Ошибка при десериализации сообщения из топика {}", container.getContainerProperties().getTopics(),thrownException);
+            log.warn("Ошибка при десериализации сообщения из топика {}", container.getContainerProperties().getTopics(), thrownException);
             consumer.seek(exp.topicPartition(), exp.offset() + 1);
         }
     }

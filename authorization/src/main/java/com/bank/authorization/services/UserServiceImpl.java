@@ -1,8 +1,12 @@
 package com.bank.authorization.services;
 
+import com.bank.authorization.dtos.user.UserDto;
+import com.bank.authorization.dtos.user.UserDtoForUpdate;
 import com.bank.authorization.entities.User;
 import com.bank.authorization.exceptions.CustomValidException;
+import com.bank.authorization.mappers.UserMapper;
 import com.bank.authorization.repositories.UserRepository;
+import com.bank.authorization.utils.ApplicationConstants;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -13,68 +17,72 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+import static com.bank.authorization.utils.ApplicationConstants.EXISTS_PROFILE_ID;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
 
 
     @Override
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public List<UserDto> findAll() {
+        return userRepository.findAll()
+                .stream()
+                .map(userMapper::toDto)
+                .toList();
     }
 
     @Override
-    public User getUserById(long id) {
-        return userRepository.findById(id).orElseThrow(() -> {
-            log.error("Пользователь с id {} не найден", id);
-            return new EntityNotFoundException(
-                    String.format("Пользователь с id %d не найден", id));
-        });
+    public UserDto findById(long id) {
+        return userMapper.toDto(findUserById(id));
     }
 
     @Transactional
     @Override
-    public User update(User updatedUser, long id) {
-        User existUser = getUserById(id);
-        if (newProfileIdForUpdate(id, updatedUser)) {
-            updatedUser.setId(existUser.getId());
-            if (!updatedUser.getPassword().equals(existUser.getPassword())) {
-                updatedUser.setPassword(
-                        passwordEncoder.encode(
-                                updatedUser.getPassword()
-                        )
-                );
-            }
-            User user = userRepository.save(updatedUser);
-            log.info("Пользователь с id {} обновлен", id);
-            return user;
-        } else {
-            log.error("Profile id {} уже занят", updatedUser.getProfileId());
-            throw new CustomValidException(String.format("Profile id %d занят", updatedUser.getProfileId()));
+    public UserDto update(UserDtoForUpdate updatedUser, long id) {
+        User existUser = findUserById(id);
+        if (updatedUser.getProfile() != null && userRepository
+                .existsByProfileIdAndIdNot(updatedUser.getProfile(), id)) {
+            throw new CustomValidException(EXISTS_PROFILE_ID);
         }
+        if (updatedUser.getPassword() != null) {
+            updatedUser.setPassword(
+                    passwordEncoder.encode(updatedUser.getPassword())
+            );
+        }
+        userMapper.updateUserFromDto(updatedUser, existUser);
+        User actualUser = userRepository.save(existUser);
+        log.info("Пользователь с id {} обновлен", id);
+        return userMapper.toDto(actualUser);
 
     }
 
     @Transactional
     @Override
     public void delete(long id) {
-        userRepository.delete(getUserById(id));
+        userRepository.delete(findUserById(id));
         log.info("Пользователь с id {} удален", id);
     }
 
     @Transactional
     @Override
-    public void createNewUser(User user) {
+    public void save(UserDto user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(user);
-        log.info("Пользователь {} успешно создан", user.getProfileId());
+        userRepository.save(
+                userMapper.toEntity(user)
+        );
+        log.info("Пользователь {} успешно создан", user.getProfile());
     }
 
-    private boolean newProfileIdForUpdate(long id, User updatedUser) {
-        Optional<User> user = userRepository.findByProfileId(updatedUser.getProfileId());
-        return user.isEmpty() || user.get().getId() == id;
+    private User findUserById(long id) {
+        return userRepository.findById(id).orElseThrow(() -> {
+            log.error("Пользователь с id {} не сущесвует", id);
+            return new EntityNotFoundException(String
+                    .format("Пользователь с id %d не найден", id));
+        });
     }
 }

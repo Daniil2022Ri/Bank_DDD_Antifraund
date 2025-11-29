@@ -1,13 +1,14 @@
 package com.bank.authorization.services;
 
-import com.bank.authorization.entities.User;
+import com.bank.authorization.dtos.user.UserDto;
+import com.bank.authorization.dtos.user.UserDtoForUpdate;
 
 import java.util.List;
 
 public interface UserService {
-    List<User> getAllUsers();
-    User getUserById(long id);
-    User update(User updatedUser, long id);
+    List<UserDto> findAll();
+    UserDto findById(long id);
+    UserDto update(UserDtoForUpdate updatedUser, long id);
     void delete(long id);
-    void createNewUser(User user);
+    void save(UserDto user);
 }

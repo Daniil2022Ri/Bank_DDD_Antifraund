@@ -45,7 +45,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(TokenExpiredException.class)
     public ResponseEntity<AuthError> handleTokenExpiredException(TokenExpiredException e) {
         log.error("Время действия токена истекло", e);
-        AuthError error = mappingError(String.format("%s %s", e.getMessage(), e.getExpiredOn()),
+        AuthError error = mappingError(e.getMessage(),
                 HttpStatus.UNAUTHORIZED);
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
     }

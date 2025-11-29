@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 import java.util.Date;
 
+import static com.bank.authorization.utils.ApplicationConstants.*;
+
 @Component
 @Slf4j
 public class JwtTokenUtils {
@@ -25,7 +27,7 @@ public class JwtTokenUtils {
     public String generateToken(UserDetails userDetails) {
         log.info("Генерация токена для пользователя {}", userDetails.getUsername());
         return JWT.create()
-                .withClaim("role", userDetails.getAuthorities()
+                .withClaim(CLAIM_ROLE, userDetails.getAuthorities()
                         .stream().map(GrantedAuthority::getAuthority).findFirst().orElse("ROLE_USER"))
                 .withIssuedAt(new Date())
                 .withExpiresAt(new Date(System.currentTimeMillis() + jwtLifetime.toMillis()))
@@ -57,7 +59,7 @@ public class JwtTokenUtils {
 
     public String getRole(String token) {
         return verify(token)
-                .getClaim("role")
+                .getClaim(CLAIM_ROLE)
                 .asString();
     }
 

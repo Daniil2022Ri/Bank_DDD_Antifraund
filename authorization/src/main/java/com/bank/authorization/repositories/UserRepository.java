@@ -13,4 +13,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByProfileId(long profileId);
 
     boolean existsByProfileId(long profileId);
+
+    boolean existsByProfileIdAndIdNot(long profileId, long id);
 }

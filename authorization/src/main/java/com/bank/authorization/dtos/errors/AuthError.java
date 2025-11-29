@@ -20,5 +20,4 @@ public class AuthError {
     private String error;
     private String message;
     private LocalDateTime timestamp;
-    private List<FieldError> fieldErrors;
 }
