@@ -3,6 +3,7 @@ package com.bank.authorization.repositories;
 
 import com.bank.authorization.entities.Role;
 import com.bank.authorization.entities.User;
+import com.bank.authorization.utils.UserFabricForTest;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,16 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.util.List;
 import java.util.Optional;
 
+import static com.bank.authorization.utils.TestConstant.DATABASE_NAME;
+import static com.bank.authorization.utils.TestConstant.DATABASE_PASSWORD;
+import static com.bank.authorization.utils.TestConstant.DATABASE_USERNAME;
+import static com.bank.authorization.utils.TestConstant.FIRST_USER_PROFILE_ID;
+import static com.bank.authorization.utils.TestConstant.NEW_PASSWORD;
+import static com.bank.authorization.utils.TestConstant.NOT_EXISTS_PROFILE;
+import static com.bank.authorization.utils.TestConstant.SECOND_SEARCH_ID;
+import static com.bank.authorization.utils.TestConstant.SECOND_USER_PROFILE_ID;
+import static com.bank.authorization.utils.TestConstant.UPDATED_PROFILE_ID;
+
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -25,9 +36,9 @@ class UserRepositoryTest {
 
     @Container
     static PostgreSQLContainer<?> postgreSQLContainer = new PostgreSQLContainer<>("postgres:13")
-            .withDatabaseName("testdb")
-            .withPassword("test")
-            .withUsername("test");
+            .withDatabaseName(DATABASE_NAME)
+            .withPassword(DATABASE_PASSWORD)
+            .withUsername(DATABASE_USERNAME);
 
     @DynamicPropertySource
     static void configure(DynamicPropertyRegistry registry) {
@@ -47,8 +58,8 @@ class UserRepositoryTest {
     void setUp() {
         userRepository.deleteAll();
 
-        user1 = new User(111, "password", Role.ROLE_ADMIN);
-        user2 = new User(222, "password", Role.ROLE_USER);
+        user1 = UserFabricForTest.buildUserForTestRepository(FIRST_USER_PROFILE_ID);
+        user2 = UserFabricForTest.buildUserForTestRepository(SECOND_USER_PROFILE_ID);
     }
 
     @Test
@@ -63,20 +74,20 @@ class UserRepositoryTest {
 
         Assertions.assertThat(actualUser).isNotNull();
         Assertions.assertThat(actualUser.getId()).isPositive();
-        Assertions.assertThat(actualUser.getProfileId()).isEqualTo(user1.getProfileId());
+        Assertions.assertThat(actualUser.getProfileId()).isEqualTo(FIRST_USER_PROFILE_ID);
     }
 
     @Test
     void update() {
         User existUser = userRepository.save(user1);
-        existUser.setPassword("newPassword");
-        existUser.setProfileId(333);
+        existUser.setPassword(NEW_PASSWORD);
+        existUser.setProfileId(UPDATED_PROFILE_ID);
         existUser.setRole(Role.ROLE_USER);
 
         User actualUser = userRepository.save(existUser);
 
         Assertions.assertThat(actualUser).isEqualTo(existUser);
-        Assertions.assertThat(actualUser.getPassword()).isEqualTo("newPassword");
+        Assertions.assertThat(actualUser.getPassword()).isEqualTo(NEW_PASSWORD);
     }
 
     @Test
@@ -96,7 +107,7 @@ class UserRepositoryTest {
     void findById_notExist() {
         userRepository.save(user1);
 
-        Optional<User> user = userRepository.findById(2L);
+        Optional<User> user = userRepository.findById(SECOND_SEARCH_ID);
 
         Assertions.assertThat(user).isEmpty();
     }
@@ -118,7 +129,7 @@ class UserRepositoryTest {
     void findByProfileId() {
         userRepository.save(user2);
 
-        Optional<User> user = userRepository.findByProfileId(222);
+        Optional<User> user = userRepository.findByProfileId(SECOND_USER_PROFILE_ID);
 
         Assertions.assertThat(user).isPresent();
         Assertions.assertThat(user.get().getId()).isPositive();
@@ -131,7 +142,7 @@ class UserRepositoryTest {
     void findByProfileId_notExist() {
         userRepository.save(user2);
 
-        Optional<User> user = userRepository.findByProfileId(71284671);
+        Optional<User> user = userRepository.findByProfileId(NOT_EXISTS_PROFILE);
 
         Assertions.assertThat(user).isEmpty();
     }
@@ -157,19 +168,17 @@ class UserRepositoryTest {
     @Test
     void delete_notExistUser() {
         userRepository.save(user1);
-        userRepository.save(user2);
 
-        User userToDelete = new User(3, 444, "password", Role.ROLE_USER);
         List<User> afterUsers = userRepository.findAll();
-        Assertions.assertThat(afterUsers).hasSize(2);
+        Assertions.assertThat(afterUsers).hasSize(1);
 
-        userRepository.delete(userToDelete);
+        userRepository.delete(user2);
 
         List<User> beforeUsers = userRepository.findAll();
-        Assertions.assertThat(beforeUsers).hasSize(2);
+        Assertions.assertThat(beforeUsers).hasSize(1);
         Assertions.assertThat(beforeUsers).isEqualTo(afterUsers);
         Assertions.assertThat(beforeUsers).extracting(User::getProfileId)
-                .containsExactlyInAnyOrder(user1.getProfileId(), user2.getProfileId());
+                .containsExactlyInAnyOrder(user1.getProfileId());
 
     }
 

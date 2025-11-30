@@ -3,6 +3,7 @@ package com.bank.authorization.handlers;
 import com.bank.authorization.exceptions.CustomValidException;
 import com.bank.authorization.exceptions.UnknownEventException;
 import com.bank.authorization.handlers.KafkaExceptionHandler;
+import com.bank.authorization.utils.TestConstant;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -19,6 +20,17 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.listener.ListenerExecutionFailedException;
 import org.springframework.kafka.listener.MessageListenerContainer;
 
+import static com.bank.authorization.utils.TestConstant.ERROR_ENTITY_NOT_FOUND;
+import static com.bank.authorization.utils.TestConstant.ERROR_HANDLER;
+import static com.bank.authorization.utils.TestConstant.ERROR_NETWORK;
+import static com.bank.authorization.utils.TestConstant.ERROR_TIMEOUT;
+import static com.bank.authorization.utils.TestConstant.ERROR_UNKNOWN_EVENT;
+import static com.bank.authorization.utils.TestConstant.MESSAGE_KEY;
+import static com.bank.authorization.utils.TestConstant.MESSAGE_VALUE;
+import static com.bank.authorization.utils.TestConstant.NAME_TOPIC;
+import static com.bank.authorization.utils.TestConstant.OFFSET;
+import static com.bank.authorization.utils.TestConstant.PARTITION;
+import static com.bank.authorization.utils.TestConstant.VALIDATION_ERROR;
 import static org.assertj.core.api.Assertions.assertThat;
 
 
@@ -38,18 +50,18 @@ class KafkaExceptionHandlerTest {
     @BeforeEach
     void setUp() {
         record = new ConsumerRecord<>(
-                "test-topic",
-                0,
-                0,
-                "key",
-                "test-value"
+                NAME_TOPIC,
+                PARTITION,
+                OFFSET,
+                MESSAGE_KEY,
+                MESSAGE_VALUE
         );
     }
 
     @Test
     void handleRecordDeserializationException() {
         RecordDeserializationException exception = new RecordDeserializationException(
-                new TopicPartition(record.topic(), record.partition()), record.offset(), "error", new RuntimeException("error")
+                new TopicPartition(record.topic(), record.partition()), record.offset(), ERROR_HANDLER, new RuntimeException(ERROR_HANDLER)
         );
 
         boolean result = kafkaExceptionHandler.handleOne(exception, record, consumer, listenerContainer);
@@ -59,8 +71,8 @@ class KafkaExceptionHandlerTest {
 
     @Test
     void handleListenerExecutionFailedException_EntityNotFoundException() {
-        EntityNotFoundException cause = new EntityNotFoundException("not found");
-        ListenerExecutionFailedException exception = new ListenerExecutionFailedException("error", cause);
+        EntityNotFoundException cause = new EntityNotFoundException(ERROR_ENTITY_NOT_FOUND);
+        ListenerExecutionFailedException exception = new ListenerExecutionFailedException(ERROR_HANDLER, cause);
 
         boolean result = kafkaExceptionHandler.handleOne(exception, record, consumer, listenerContainer);
 
@@ -69,8 +81,8 @@ class KafkaExceptionHandlerTest {
 
     @Test
     void handleListenerExecutionFailedException_CustomValidException() {
-        CustomValidException cause = new CustomValidException("valid exp");
-        ListenerExecutionFailedException exception = new ListenerExecutionFailedException("error", cause);
+        CustomValidException cause = new CustomValidException(VALIDATION_ERROR);
+        ListenerExecutionFailedException exception = new ListenerExecutionFailedException(ERROR_HANDLER, cause);
 
         boolean result = kafkaExceptionHandler.handleOne(exception, record, consumer, listenerContainer);
 
@@ -79,8 +91,8 @@ class KafkaExceptionHandlerTest {
 
     @Test
     void handleListenerExecutionFailedException_UnknownEventException() {
-        UnknownEventException cause = new UnknownEventException("event error");
-        ListenerExecutionFailedException exception = new ListenerExecutionFailedException("error", cause);
+        UnknownEventException cause = new UnknownEventException(ERROR_UNKNOWN_EVENT);
+        ListenerExecutionFailedException exception = new ListenerExecutionFailedException(ERROR_HANDLER, cause);
 
         boolean result = kafkaExceptionHandler.handleOne(exception, record, consumer, listenerContainer);
 
@@ -89,7 +101,7 @@ class KafkaExceptionHandlerTest {
 
     @Test
     void handleRemainingException_TimeoutException() {
-        TimeoutException exception = new TimeoutException("timeout exp");
+        TimeoutException exception = new TimeoutException(ERROR_TIMEOUT);
 
         boolean firstResult = kafkaExceptionHandler.handleOne(exception, record, consumer, listenerContainer);
         assertThat(firstResult).isFalse();
@@ -104,7 +116,7 @@ class KafkaExceptionHandlerTest {
 
     @Test
     void handleRemainingException_NetworkException() {
-        NetworkException exception = new NetworkException("network exp");
+        NetworkException exception = new NetworkException(ERROR_NETWORK);
 
         boolean firstResult = kafkaExceptionHandler.handleOne(exception, record, consumer, listenerContainer);
         assertThat(firstResult).isFalse();

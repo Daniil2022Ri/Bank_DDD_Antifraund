@@ -1,6 +1,7 @@
 package com.bank.authorization.controllers;
 
 import com.bank.authorization.dtos.auth.LoginRequest;
+import com.bank.authorization.entities.Role;
 import com.bank.authorization.handlers.GlobalExceptionHandler;
 import com.bank.authorization.services.CustomUserDetailsService;
 import com.bank.authorization.utils.JwtTokenUtils;
@@ -23,6 +24,11 @@ import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.Collections;
 
+import static com.bank.authorization.utils.TestConstant.ENDPOINT_AUTH;
+import static com.bank.authorization.utils.TestConstant.ERROR_BAD_CREDENTIALS;
+import static com.bank.authorization.utils.TestConstant.HEADER_VALID_TOKEN;
+import static com.bank.authorization.utils.TestConstant.LOGIN_PASSWORD;
+import static com.bank.authorization.utils.TestConstant.LOGIN_USERNAME;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
@@ -61,22 +67,22 @@ class AuthControllerTest {
     @Test
     void getToken_validCredentials() throws Exception {
         LoginRequest loginRequest = new LoginRequest(
-                "username", "password"
+                LOGIN_USERNAME, LOGIN_PASSWORD
         );
         String loginJson = objectMapper.writeValueAsString(loginRequest);
         UserDetails userDetails = new User(loginRequest.getUsername(), loginRequest.getPassword(),
-                Collections.singleton(new SimpleGrantedAuthority("ROLE_ADMIN")));
+                Collections.singleton(new SimpleGrantedAuthority(Role.ROLE_ADMIN.name())));
         UsernamePasswordAuthenticationToken validAuthToken =
                 new UsernamePasswordAuthenticationToken(userDetails, null,
                         userDetails.getAuthorities());
-        String token = ("bearer: validToken");
+        String token = HEADER_VALID_TOKEN;
 
         doReturn(validAuthToken).when(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
         doReturn(userDetails).when(userDetailsService).loadUserByUsername(anyString());
         doReturn(token).when(jwtTokenUtils).generateToken(any(UserDetails.class));
 
 
-        mockMvc.perform(post("/auth")
+        mockMvc.perform(post(ENDPOINT_AUTH)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isOk())
@@ -89,7 +95,7 @@ class AuthControllerTest {
     @Test
     void getToken_badCredentials() throws Exception {
         LoginRequest loginRequest = new LoginRequest(
-                "username", "password"
+                LOGIN_USERNAME, LOGIN_PASSWORD
         );
         String loginJson = objectMapper.writeValueAsString(loginRequest);
 
@@ -97,10 +103,10 @@ class AuthControllerTest {
                 .when(authenticationManager)
                 .authenticate(any(UsernamePasswordAuthenticationToken.class));
 
-        mockMvc.perform(post("/auth")
+        mockMvc.perform(post(ENDPOINT_AUTH)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Логин или пароль не верный"));
+                .andExpect(jsonPath("$.message").value(ERROR_BAD_CREDENTIALS));
     }
 }

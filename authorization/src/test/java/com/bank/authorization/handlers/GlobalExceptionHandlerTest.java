@@ -15,6 +15,12 @@ import org.springframework.security.authentication.BadCredentialsException;
 
 import java.time.Instant;
 
+import static com.bank.authorization.utils.TestConstant.ERROR_BAD_CREDENTIALS;
+import static com.bank.authorization.utils.TestConstant.ERROR_ENTITY_NOT_FOUND;
+import static com.bank.authorization.utils.TestConstant.ERROR_JWT;
+import static com.bank.authorization.utils.TestConstant.ERROR_TOKEN_EXPIRED;
+import static com.bank.authorization.utils.TestConstant.ERROR_VERIFICATION_ERROR;
+import static com.bank.authorization.utils.TestConstant.TIME_TOKEN_EXPIRED;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class GlobalExceptionHandlerTest {
@@ -28,46 +34,46 @@ class GlobalExceptionHandlerTest {
     @Test
     void handleBadCredentials() {
         ResponseEntity<AuthError> response = exceptionHandler.handleBadCredentials(
-                new BadCredentialsException("bad credentials")
+                new BadCredentialsException(ERROR_BAD_CREDENTIALS)
         );
 
-        assertError(response, "bad credentials", HttpStatus.UNAUTHORIZED);
+        assertError(response, ERROR_BAD_CREDENTIALS, HttpStatus.UNAUTHORIZED);
     }
 
     @Test
     void handleEntityNotFoundException() {
         ResponseEntity<AuthError> response = exceptionHandler.handleEntityNotFoundException(
-                new EntityNotFoundException("entity not found")
+                new EntityNotFoundException(ERROR_ENTITY_NOT_FOUND)
         );
 
-        assertError(response, "entity not found", HttpStatus.NOT_FOUND);
+        assertError(response, ERROR_ENTITY_NOT_FOUND, HttpStatus.NOT_FOUND);
     }
 
     @Test
     void handleJWTVerificationException() {
         ResponseEntity<AuthError> response = exceptionHandler.handleJWTVerificationException(
-                new JWTVerificationException("jwt error")
+                new JWTVerificationException(ERROR_JWT)
         );
 
-        assertError(response, "jwt error", HttpStatus.UNAUTHORIZED);
+        assertError(response, ERROR_JWT, HttpStatus.UNAUTHORIZED);
     }
 
     @Test
     void handleTokenExpiredException() {
         ResponseEntity<AuthError> response = exceptionHandler.handleTokenExpiredException(
-                new TokenExpiredException("token expired", Instant.parse("2025-11-18T10:30:00Z"))
+                new TokenExpiredException(ERROR_TOKEN_EXPIRED, Instant.parse(TIME_TOKEN_EXPIRED))
         );
 
-        assertError(response, "token expired 2025-11-18T10:30:00Z", HttpStatus.UNAUTHORIZED);
+        assertError(response, ERROR_TOKEN_EXPIRED, HttpStatus.UNAUTHORIZED);
     }
 
     @Test
     void handleCustomSignatureVerificationException() {
         ResponseEntity<AuthError> response = exceptionHandler.handleCustomSignatureVerificationException(
-                new CustomSignatureVerificationException("verification error")
+                new CustomSignatureVerificationException(ERROR_VERIFICATION_ERROR)
         );
 
-        assertError(response, "verification error", HttpStatus.UNAUTHORIZED);
+        assertError(response, ERROR_VERIFICATION_ERROR, HttpStatus.UNAUTHORIZED);
     }
 
     private void assertError(ResponseEntity<AuthError> response, String message, HttpStatus status) {

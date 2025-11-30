@@ -1,11 +1,14 @@
 package com.bank.authorization.services;
 
 
+import com.bank.authorization.dtos.user.UserDto;
+import com.bank.authorization.dtos.user.UserDtoForUpdate;
 import com.bank.authorization.entities.Role;
 import com.bank.authorization.entities.User;
 import com.bank.authorization.exceptions.CustomValidException;
+import com.bank.authorization.mappers.UserMapper;
 import com.bank.authorization.repositories.UserRepository;
-import com.bank.authorization.services.UserServiceImpl;
+import com.bank.authorization.utils.UserFabricForTest;
 import jakarta.persistence.EntityNotFoundException;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -19,6 +22,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static com.bank.authorization.utils.TestConstant.ENCODE_NEW_PASSWORD;
+import static com.bank.authorization.utils.TestConstant.ERROR_ENTITY_NOT_FOUND;
+import static com.bank.authorization.utils.TestConstant.ERROR_EXISTS_PROFILE_ID;
+import static com.bank.authorization.utils.TestConstant.FIRST_USER_PROFILE_ID;
+import static com.bank.authorization.utils.TestConstant.ID_FOR_DELETE;
+import static com.bank.authorization.utils.TestConstant.ID_FOR_UPDATE;
+import static com.bank.authorization.utils.TestConstant.NEW_PASSWORD;
+import static com.bank.authorization.utils.TestConstant.OLD_PASSWORD;
+import static com.bank.authorization.utils.TestConstant.SEARCH_ID;
+import static com.bank.authorization.utils.TestConstant.UPDATED_PROFILE_ID;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -36,19 +49,29 @@ class UserServiceImplTest {
     private UserRepository userRepository;
     @Mock
     private PasswordEncoder passwordEncoder;
+    @Mock
+    private UserMapper userMapper;
     @InjectMocks
     private UserServiceImpl userService;
 
 
     @Test
     void getAllUsers_notEmpty() {
-        List<User> expectedUsers = List.of(
-                new User(1, 1111, "admin", Role.ROLE_ADMIN),
-                new User(2, 2222, "user", Role.ROLE_USER)
-        );
-        doReturn(expectedUsers).when(userRepository).findAll();
-        List<User> actualUsers = userService.getAllUsers();
+        UserDto userDto1 = UserFabricForTest.buildFirstUserDto();
+        UserDto userDto2 = UserFabricForTest.buildSecondUserDto();
+        List<UserDto> expectedUsers = List.of(userDto1, userDto2);
+        User user1 = UserFabricForTest.buildFirstUserFromDb();
+        User user2 = UserFabricForTest.buildSecondUserFromDb();
+        List<User> userFromTheDb = List.of(user1, user2);
 
+        doReturn(userFromTheDb).when(userRepository).findAll();
+        doReturn(userDto1).when(userMapper).toDto(user1);
+        doReturn(userDto2).when(userMapper).toDto(user2);
+
+        List<UserDto> actualUsers = userService.findAll();
+
+        verify(userMapper).toDto(user1);
+        verify(userMapper).toDto(user2);
         Assertions.assertThat(actualUsers).isEqualTo(expectedUsers);
         Assertions.assertThat(actualUsers).hasSize(2);
         verify(userRepository, times(1)).findAll();
@@ -57,7 +80,7 @@ class UserServiceImplTest {
     @Test
     void getAllUsers_empty() {
         doReturn(Collections.emptyList()).when(userRepository).findAll();
-        List<User> actualUsers = userService.getAllUsers();
+        List<UserDto> actualUsers = userService.findAll();
 
         Assertions.assertThat(actualUsers).isEqualTo(Collections.emptyList());
         Assertions.assertThat(actualUsers).isEmpty();
@@ -67,129 +90,131 @@ class UserServiceImplTest {
 
     @Test
     void getUserById_exist() {
-        User expectedUser = new User(1, 1111, "admin", Role.ROLE_ADMIN);
-        doReturn(Optional.of(expectedUser)).when(userRepository).findById(1L);
+        UserDto expectedUser = UserFabricForTest.buildFirstUserDto();
+        User userFromDb = UserFabricForTest.buildFirstUserFromDb();
+        doReturn(Optional.of(userFromDb)).when(userRepository).findById(SEARCH_ID);
+        doReturn(expectedUser).when(userMapper).toDto(userFromDb);
 
-        User actualUser = userService.getUserById(1);
+        UserDto actualUser = userService.findById(SEARCH_ID);
 
         Assertions.assertThat(actualUser).isEqualTo(expectedUser);
     }
 
     @Test
     void getUserById_notExist() {
-        doReturn(Optional.empty()).when(userRepository).findById(1L);
-        Assertions.assertThatThrownBy(() -> userService.getUserById(1))
+        doReturn(Optional.empty()).when(userRepository).findById(SEARCH_ID);
+        Assertions.assertThatThrownBy(() -> userService.findById(SEARCH_ID))
                 .isInstanceOf(EntityNotFoundException.class)
-                .hasMessage("Пользователь с id 1 не найден");
-        verify(userRepository, times(1)).findById(1L);
+                .hasMessage(ERROR_ENTITY_NOT_FOUND);
+        verify(userRepository, times(1)).findById(SEARCH_ID);
+        verify(userMapper , never()).toDto(any());
     }
 
     @Test
     void update_newProfileIdNotExist() {
-        User updatedUser = new User(333, "admin", Role.ROLE_ADMIN);
-        long id = 1;
-        User expectedUser = new User(1, 333, "adminEncodePassword", Role.ROLE_ADMIN);
-        User existUser = new User(1, 111, "oldEncodePassword", Role.ROLE_USER);
+        UserDtoForUpdate updatedUser = UserFabricForTest.buildUpdatedUserDto();
+        User updatedUserForDb = UserFabricForTest.buildUpdatedUser();
+        User existUser = UserFabricForTest.buildFirstUserFromDb();
+        UserDto experedUserDto = UserFabricForTest.buildExperedUpdatedUserDto();
 
-        doReturn(Optional.of(existUser)).when(userRepository).findById(id);
-        doReturn(Optional.empty()).when(userRepository).findByProfileId(anyLong());
-        doReturn("adminEncodePassword").when(passwordEncoder).encode(anyString());
-        doReturn(expectedUser).when(userRepository).save(any(User.class));
+        doReturn(Optional.of(existUser)).when(userRepository).findById(ID_FOR_UPDATE);
+        doReturn(false).when(userRepository).existsByProfileIdAndIdNot(anyLong(), anyLong());
+        doReturn(ENCODE_NEW_PASSWORD).when(passwordEncoder).encode(anyString());
+        doReturn(updatedUserForDb).when(userRepository).save(any(User.class));
+        doReturn(experedUserDto).when(userMapper).toDto(any(User.class));
 
-        User actualUser = userService.update(updatedUser, 1);
+        UserDto actualUser = userService.update(updatedUser, ID_FOR_UPDATE);
 
-        Assertions.assertThat(actualUser).isEqualTo(expectedUser);
-        verify(passwordEncoder).encode("admin");
-        verify(userRepository).findByProfileId(updatedUser.getProfileId());
-        verify(userRepository).save(updatedUser);
+        Assertions.assertThat(actualUser).isEqualTo(experedUserDto);
+
+        verify(userMapper).updateUserFromDto(updatedUser, existUser);
+        verify(userMapper).toDto(updatedUserForDb);
+        verify(passwordEncoder).encode(NEW_PASSWORD);
+        verify(userRepository).existsByProfileIdAndIdNot(UPDATED_PROFILE_ID, ID_FOR_UPDATE);
+        verify(userRepository).save(existUser);
 
     }
 
     @Test
     void update_newProfileIdExistAnotherUser() {
-        User updatedUser = new User(333, "admin", Role.ROLE_ADMIN);
-        long id = 1;
-        doReturn(Optional.of(new User(1, 111, "oldPasswordEncode", Role.ROLE_ADMIN)))
-                .when(userRepository).findById(id);
-        doReturn(Optional.of(new User(3, 333, "oldPasswordEncode", Role.ROLE_USER)))
-                .when(userRepository).findByProfileId(updatedUser.getProfileId());
+        UserDtoForUpdate updatedUser = UserFabricForTest.buildUpdatedUserDto();
+
+        doReturn(Optional.of(UserFabricForTest.buildFirstUserFromDb()))
+                .when(userRepository).findById(ID_FOR_UPDATE);
+        doReturn(true).when(userRepository).existsByProfileIdAndIdNot(UPDATED_PROFILE_ID, ID_FOR_UPDATE);
 
         Assertions.assertThatThrownBy(() -> userService.update(updatedUser, 1))
                 .isInstanceOf(CustomValidException.class)
-                .hasMessage("Profile id 333 занят");
+                .hasMessage(ERROR_EXISTS_PROFILE_ID);
         verifyNoInteractions(passwordEncoder);
     }
 
     @Test
     void update_oldProfileId() {
-        User updatedUser = new User(
-                333, "admin", Role.ROLE_ADMIN);
-        long id = 1;
-        User existUser = new User(
-                1, 333, "oldEncodePassword", Role.ROLE_USER);
-        User expectedUser = new User(
-                1, 333, "adminEncodePassword", Role.ROLE_ADMIN);
+        UserDtoForUpdate updatedUser = UserFabricForTest.buildUpdatedUserDto();
+        updatedUser.setProfile(null);
+        User existUser = UserFabricForTest.buildFirstUserFromDb();
+        UserDto expectedUser = UserFabricForTest.buildExperedUpdatedUserDto();
+        expectedUser.setProfile(FIRST_USER_PROFILE_ID);
 
-        doReturn(Optional.of(existUser)).when(userRepository).findById(id);
-        doReturn(Optional.of(existUser)).when(userRepository)
-                .findByProfileId(updatedUser.getProfileId());
-        doReturn("adminEncodePassword")
-                .when(passwordEncoder).encode(updatedUser.getPassword());
-        doReturn(expectedUser).when(userRepository).save(any(User.class));
+        doReturn(Optional.of(existUser)).when(userRepository).findById(ID_FOR_UPDATE);
+        doReturn(ENCODE_NEW_PASSWORD).when(passwordEncoder).encode(NEW_PASSWORD);
+        doReturn(existUser).when(userRepository).save(any(User.class));
+        doReturn(expectedUser).when(userMapper).toDto(any(User.class));
 
-        User actualUser = userService.update(updatedUser, 1);
+        UserDto actualUser = userService.update(updatedUser, ID_FOR_UPDATE);
 
         Assertions.assertThat(actualUser).isEqualTo(expectedUser);
-        verify(passwordEncoder).encode("admin");
-        verify(userRepository).save(updatedUser);
+        verify(userMapper).updateUserFromDto(updatedUser, existUser);
+        verify(passwordEncoder).encode(NEW_PASSWORD);
+        verify(userRepository).save(existUser);
 
     }
 
     @Test
     void update_notExistUser() {
-        User updatedUser = new User(333, "admin", Role.ROLE_ADMIN);
-        long id = 1;
-        doReturn(Optional.empty()).when(userRepository).findById(id);
-        Assertions.assertThatThrownBy(() -> userService.update(updatedUser, id)).isInstanceOf(EntityNotFoundException.class)
-                .hasMessage("Пользователь с id 1 не найден");
+        UserDtoForUpdate updatedUser = UserFabricForTest.buildUpdatedUserDto();
+
+        doReturn(Optional.empty()).when(userRepository).findById(ID_FOR_UPDATE);
+        Assertions.assertThatThrownBy(() -> userService.update(updatedUser, ID_FOR_UPDATE)).isInstanceOf(EntityNotFoundException.class)
+                .hasMessage(ERROR_ENTITY_NOT_FOUND);
         verifyNoInteractions(passwordEncoder);
     }
 
 
     @Test
     void delete_notExistUser() {
-        long id = 1;
+        doReturn(Optional.empty()).when(userRepository).findById(ID_FOR_DELETE);
 
-        doReturn(Optional.empty()).when(userRepository).findById(id);
-
-        Assertions.assertThatThrownBy(() -> userService.delete(id)).isInstanceOf(EntityNotFoundException.class)
-                .hasMessage("Пользователь с id 1 не найден");
+        Assertions.assertThatThrownBy(() -> userService.delete(ID_FOR_DELETE)).isInstanceOf(EntityNotFoundException.class)
+                .hasMessage(ERROR_ENTITY_NOT_FOUND);
         verify(userRepository, never()).delete(any());
     }
 
     @Test
     void delete_existUser() {
-        long id = 1;
-        User existUser = new User(1, 111, "oldPasswordEncode", Role.ROLE_USER);
+        User existUser = UserFabricForTest.buildFirstUserFromDb();
 
-        doReturn(Optional.of(existUser)).when(userRepository).findById(id);
+        doReturn(Optional.of(existUser)).when(userRepository).findById(ID_FOR_DELETE);
 
-        userService.delete(id);
+        userService.delete(ID_FOR_DELETE);
         verify(userRepository).delete(existUser);
     }
 
 
     @Test
     void createNewUser() {
-        User newUser = new User(111, "password", Role.ROLE_USER);
+        UserDto newUser = UserFabricForTest.buildFirstUserDto();
+        User userAfterMapping = UserFabricForTest.buildFirstUserAfterMapping();
 
-        doReturn("encodePassword").when(passwordEncoder).encode(newUser.getPassword());
+        doReturn(ENCODE_NEW_PASSWORD).when(passwordEncoder).encode(OLD_PASSWORD);
+        doReturn(userAfterMapping).when(userMapper).toEntity(newUser);
 
-        userService.createNewUser(newUser);
+        userService.save(newUser);
 
-        verify(passwordEncoder).encode("password");
-        verify(userRepository).save(newUser);
-        verify(userRepository).save(argThat(user -> "encodePassword".equals(user.getPassword())));
+        verify(passwordEncoder).encode(OLD_PASSWORD);
+        verify(userRepository).save(userAfterMapping);
+        verify(userRepository).save(argThat(user -> ENCODE_NEW_PASSWORD.equals(user.getPassword())));
     }
 
 }
