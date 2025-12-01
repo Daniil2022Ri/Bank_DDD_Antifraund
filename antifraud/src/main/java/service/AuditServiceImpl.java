@@ -2,7 +2,6 @@ package service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import config.ApplicationConstant;
 import dto.AuditDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +10,8 @@ import org.springframework.stereotype.Service;
 import repository.AuditRepository;
 
 import java.time.LocalDateTime;
+import static config.ApplicationConstant.OPERATION_CREATE;
+import static config.ApplicationConstant.OPERATION_UPDATE;
 
 @Service
 @Slf4j
@@ -22,22 +23,22 @@ public class AuditServiceImpl implements AuditService {
 
     @Override
     public void logCreate(String entityType, Object newEntity, String username) {
-        saveAudit(entityType, ApplicationConstant.OPERATION_CREATE, username, null, toJson(newEntity), null);
+        saveAudit(entityType, OPERATION_CREATE, username, null, toJson(newEntity), null);
     }
 
     @Override
     public void logUpdate(String entityType, Object oldEntity, Object newEntity, String username) {
-        saveAudit(entityType, ApplicationConstant.OPERATION_UPDATE, username, toJson(oldEntity), toJson(newEntity), null);
+        saveAudit(entityType, OPERATION_UPDATE, username, toJson(oldEntity), toJson(newEntity), null);
     }
 
     @Override
     public void logCreateOperation(String entityType, Object dto, Object result, String username) {
-        saveAudit(entityType, ApplicationConstant.OPERATION_CREATE, username, null, toJson(result), null);
+        saveAudit(entityType, OPERATION_CREATE, username, null, toJson(result), null);
     }
 
     @Override
     public void logUpdateOperation(String entityType, Long id, Object oldEntity, Object newEntity, String username) {
-        saveAudit(entityType, ApplicationConstant.OPERATION_UPDATE, username, toJson(oldEntity), toJson(newEntity), null);
+        saveAudit(entityType, OPERATION_UPDATE, username, toJson(oldEntity), toJson(newEntity), null);
     }
 
     @Override

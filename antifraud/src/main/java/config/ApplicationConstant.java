@@ -25,10 +25,51 @@ public class ApplicationConstant {
     public static final String ERR_PHONE_NOT_FOUND = "Телефон";
     public static final String ERR_ACCOUNT_NOT_FOUND = "Аккаунт";
     public static final String ERR_INVALID_TYPE = "Недопустимый тип транзакции: ";
+    public static final String ERR_MSG_INP_DETAIL = "Ошибка извлечения деталей: ";
+
 
     public static final String POINTCUT_SERVICE = "execution(* service.SuspiciousTransferServiceImpl.*(..))";
     public static final String POINTCUT_CREATE = "execution(* service.SuspiciousTransferServiceImpl.create*(..))";
     public static final String POINTCUT_UPDATE = "execution(* service.SuspiciousTransferServiceImpl.update*(..))";
     public static final String POINTCUT_DELETE = "execution(* service.SuspiciousTransferServiceImpl.deleteSuspiciousTransfer(..))";
     public static final String POINTCUT_GET_BY_ID = "execution(* service.SuspiciousTransferServiceImpl.get*ById(..))";
+
+    public static final String MSG_NOT_DATE = "Нет данных";
+
+
+    public static final String ERR_CRITICAL_MSG = "Критическая ошибка в аспекте логирования исключений";
+
+
+    public static final String NAME_METHOD_IS_BLOCKED = "isBlocked";
+    public static final String NAME_METHOD_IS_SUSPICIOUS = "isSuspicious";
+    public static final String NAME_METHOD_GET_BLOCKED_REASON = "getBlockedReason";
+    public static final String NAME_METHOD_GET_SUSPICIOUS_REASON = "getSuspiciousReason";
+    public static final String NAME_RETURNING = "result";
+    public static final String BY_ID_TARGET = "ById";
+    public static final String GET_NAME_TARGET = "get";
+    public static final String ENTITY_NAME_GET_ID = "getId";
+    public static final String EXCEPTION_NAME = "ex";
+    public static final String UNKNOWN_NUM= "Unknown";
+
+    public static final String RETURNING_RES = "result";
+    public static final String METHOD_TARGET_CREATE = "create";
+    public static final String METHOD_TARGET_UPDATE = "update";
+
+    public static final String MSG_BLOCKED = "Заблокирована=";
+    public static final String MSG_SUSPICIOUS = "Подозрительна= ";
+    public static final String MSG_BLOCKED_REASON = "Причина= ";
+
+    public static final String CASE_CARD = "card";
+    public static final String CASE_PHONE = "phone";
+    public static final String CASE_ACCOUNT = "account";
+
+    public static final String MSG_INVALID_TYPE = "Invalid type";
+
+    public static final String MSG_ERROR_NOT_FOUND = "NOT_FOUND";
+    public static final String MSG_ERROR_VALIDATION_ERROR = "VALIDATION_ERROR";
+    public static final String MSG_ERROR_INTERNAL_ERROR = "INTERNAL_ERROR";
+
+    public static final String MSG_ERROR_UNEXPECTED_ERROR = "Unexpected error";
+
+
 }

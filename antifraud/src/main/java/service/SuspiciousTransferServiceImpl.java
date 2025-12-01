@@ -1,6 +1,5 @@
 package service;
 
-import config.ApplicationConstant;
 import dto.SuspiciousAccountTransferDto;
 import dto.SuspiciousCardTransferDto;
 import dto.SuspiciousPhoneTransferDto;
@@ -18,6 +17,17 @@ import repository.SuspiciousCardTransferRepository;
 import repository.SuspiciousPhoneTransferRepository;
 
 import java.util.List;
+
+
+import static config.ApplicationConstant.ERR_ACCOUNT_NOT_FOUND;
+import static config.ApplicationConstant.ERR_CARD_NOT_FOUND;
+import static config.ApplicationConstant.ERR_INVALID_TYPE;
+import static config.ApplicationConstant.ERR_NOT_FOUND_TEMPLATE;
+import static config.ApplicationConstant.ERR_PHONE_NOT_FOUND;
+import static config.ApplicationConstant.TYPE_ACCOUNT;
+import static config.ApplicationConstant.TYPE_CARD;
+import static config.ApplicationConstant.TYPE_PHONE;
+
 
 @Service
 @Transactional
@@ -56,7 +66,7 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService 
     public SuspiciousCardTransferDto updateCard(Long id, SuspiciousCardTransferDto dto) {
         SuspiciousCardTransfer entity = cardRepo.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        String.format(ApplicationConstant.ERR_NOT_FOUND_TEMPLATE, ApplicationConstant.ERR_CARD_NOT_FOUND, id)));
+                        String.format(ERR_NOT_FOUND_TEMPLATE, ERR_CARD_NOT_FOUND, id)));
 
         entity.setBlocked(dto.isBlocked());
         entity.setSuspicious(dto.isSuspicious());
@@ -70,7 +80,7 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService 
     public SuspiciousPhoneTransferDto updatePhone(Long id, SuspiciousPhoneTransferDto dto) {
         SuspiciousPhoneTransfer entity = phoneRepo.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        String.format(ApplicationConstant.ERR_NOT_FOUND_TEMPLATE, ApplicationConstant.ERR_PHONE_NOT_FOUND, id)));
+                        String.format(ERR_NOT_FOUND_TEMPLATE, ERR_PHONE_NOT_FOUND, id)));
 
         entity.setBlocked(dto.isBlocked());
         entity.setSuspicious(dto.isSuspicious());
@@ -84,7 +94,7 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService 
     public SuspiciousAccountTransferDto updateAccount(Long id, SuspiciousAccountTransferDto dto) {
         SuspiciousAccountTransfer entity = accountRepo.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        String.format(ApplicationConstant.ERR_NOT_FOUND_TEMPLATE, ApplicationConstant.ERR_ACCOUNT_NOT_FOUND, id)));
+                        String.format(ERR_NOT_FOUND_TEMPLATE, ERR_ACCOUNT_NOT_FOUND, id)));
 
         entity.setBlocked(dto.isBlocked());
         entity.setSuspicious(dto.isSuspicious());
@@ -97,10 +107,10 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService 
     @Override
     public void deleteSuspiciousTransfer(Long id, String type) {
         switch (type.toLowerCase()) {
-            case ApplicationConstant.TYPE_CARD -> cardRepo.deleteById(id);
-            case ApplicationConstant.TYPE_PHONE -> phoneRepo.deleteById(id);
-            case ApplicationConstant.TYPE_ACCOUNT -> accountRepo.deleteById(id);
-            default -> throw new IllegalArgumentException(ApplicationConstant.ERR_INVALID_TYPE + type);
+            case TYPE_CARD -> cardRepo.deleteById(id);
+            case TYPE_PHONE -> phoneRepo.deleteById(id);
+            case TYPE_ACCOUNT -> accountRepo.deleteById(id);
+            default -> throw new IllegalArgumentException(ERR_INVALID_TYPE + type);
         }
     }
 
@@ -123,40 +133,40 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService 
     public SuspiciousCardTransferDto getCardById(Long id) {
         return mapper.toCardDto(cardRepo.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        String.format(ApplicationConstant.ERR_NOT_FOUND_TEMPLATE, ApplicationConstant.ERR_CARD_NOT_FOUND, id))));
+                        String.format(ERR_NOT_FOUND_TEMPLATE, ERR_CARD_NOT_FOUND, id))));
     }
 
     @Override
     public SuspiciousPhoneTransferDto getPhoneById(Long id) {
         return mapper.toPhoneDto(phoneRepo.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        String.format(ApplicationConstant.ERR_NOT_FOUND_TEMPLATE, ApplicationConstant.ERR_PHONE_NOT_FOUND, id))));
+                        String.format(ERR_NOT_FOUND_TEMPLATE, ERR_PHONE_NOT_FOUND, id))));
     }
 
     @Override
     public SuspiciousAccountTransferDto getAccountById(Long id) {
         return mapper.toAccountDto(accountRepo.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        String.format(ApplicationConstant.ERR_NOT_FOUND_TEMPLATE, ApplicationConstant.ERR_ACCOUNT_NOT_FOUND, id))));
+                        String.format(ERR_NOT_FOUND_TEMPLATE, ERR_ACCOUNT_NOT_FOUND, id))));
     }
 
     @Override
     public List<?> getAll(String type) {
         return switch (type.toLowerCase()) {
-            case ApplicationConstant.TYPE_CARD -> getAllCards();
-            case ApplicationConstant.TYPE_PHONE -> getAllPhones();
-            case ApplicationConstant.TYPE_ACCOUNT -> getAllAccounts();
-            default -> throw new IllegalArgumentException(ApplicationConstant.ERR_INVALID_TYPE + type);
+            case TYPE_CARD -> getAllCards();
+            case TYPE_PHONE -> getAllPhones();
+            case TYPE_ACCOUNT -> getAllAccounts();
+            default -> throw new IllegalArgumentException(ERR_INVALID_TYPE + type);
         };
     }
 
     @Override
     public Object getById(Long id, String type) {
         return switch (type.toLowerCase()) {
-            case ApplicationConstant.TYPE_CARD -> getCardById(id);
-            case ApplicationConstant.TYPE_PHONE -> getPhoneById(id);
-            case ApplicationConstant.TYPE_ACCOUNT -> getAccountById(id);
-            default -> throw new IllegalArgumentException(ApplicationConstant.ERR_INVALID_TYPE + type);
+            case TYPE_CARD -> getCardById(id);
+            case TYPE_PHONE -> getPhoneById(id);
+            case TYPE_ACCOUNT -> getAccountById(id);
+            default -> throw new IllegalArgumentException(ERR_INVALID_TYPE + type);
         };
     }
 }

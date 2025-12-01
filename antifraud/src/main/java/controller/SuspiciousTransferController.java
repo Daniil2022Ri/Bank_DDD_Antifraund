@@ -24,6 +24,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import service.SuspiciousTransferService;
 import java.util.List;
 
+import static config.ApplicationConstant.CASE_CARD;
+import static config.ApplicationConstant.CASE_PHONE;
+import static config.ApplicationConstant.CASE_ACCOUNT;
+import static config.ApplicationConstant.MSG_INVALID_TYPE;
+
 @RestController
 @RequestMapping("/suspicious-transfers")
 @AllArgsConstructor
@@ -152,10 +157,10 @@ public class SuspiciousTransferController {
     @PutMapping("/{type}/{id}")
     public ResponseEntity<?> update(@PathVariable String type, @PathVariable Long id, @RequestBody Object dto) {
         return switch (type.toLowerCase()) {
-            case "card" -> ResponseEntity.ok(service.updateCard(id, (SuspiciousCardTransferDto) dto));
-            case "phone" -> ResponseEntity.ok(service.updatePhone(id, (SuspiciousPhoneTransferDto) dto));
-            case "account" -> ResponseEntity.ok(service.updateAccount(id, (SuspiciousAccountTransferDto) dto));
-            default -> ResponseEntity.badRequest().body("Invalid type");
+            case CASE_CARD -> ResponseEntity.ok(service.updateCard(id, (SuspiciousCardTransferDto) dto));
+            case CASE_PHONE -> ResponseEntity.ok(service.updatePhone(id, (SuspiciousPhoneTransferDto) dto));
+            case CASE_ACCOUNT -> ResponseEntity.ok(service.updateAccount(id, (SuspiciousAccountTransferDto) dto));
+            default -> ResponseEntity.badRequest().body(MSG_INVALID_TYPE);
         };
     }
 
@@ -171,7 +176,7 @@ public class SuspiciousTransferController {
     public ResponseEntity<Void> deleteCard(
             @Parameter(description = "ID транзакции", required = true, example = "1")
             @PathVariable Long id) {
-        service.deleteSuspiciousTransfer(id, "card");
+        service.deleteSuspiciousTransfer(id, CASE_CARD);
         return ResponseEntity.noContent().build();
     }
 
@@ -187,7 +192,7 @@ public class SuspiciousTransferController {
     public ResponseEntity<Void> deletePhone(
             @Parameter(description = "ID транзакции", required = true, example = "1")
             @PathVariable Long id) {
-        service.deleteSuspiciousTransfer(id, "phone");
+        service.deleteSuspiciousTransfer(id, CASE_PHONE);
         return ResponseEntity.noContent().build();
     }
 
@@ -203,7 +208,7 @@ public class SuspiciousTransferController {
     public ResponseEntity<Void> deleteAccount(
             @Parameter(description = "ID транзакции", required = true, example = "1")
             @PathVariable Long id) {
-        service.deleteSuspiciousTransfer(id, "account");
+        service.deleteSuspiciousTransfer(id, CASE_ACCOUNT);
         return ResponseEntity.noContent().build();
     }
 
