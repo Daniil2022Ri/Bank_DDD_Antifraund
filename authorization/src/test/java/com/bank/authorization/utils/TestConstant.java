@@ -64,6 +64,9 @@ public final class TestConstant {
     public static final String ENDPOINT_AUTH = "/auth";
     public static final String ERROR_BAD_CREDENTIALS = "Логин или пароль не верный";
     public static final String HEADER_VALID_TOKEN = "bearer: validToken";
+    public static final String JSON_PATH_TOKEN = "$.token";
+    public static final String JSON_PATH_MESSAGE = "$.message";
+
 
 
 

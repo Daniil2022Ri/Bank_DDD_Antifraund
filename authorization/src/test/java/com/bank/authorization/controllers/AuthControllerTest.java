@@ -2,15 +2,13 @@ package com.bank.authorization.controllers;
 
 import com.bank.authorization.dtos.auth.LoginRequest;
 import com.bank.authorization.entities.Role;
-import com.bank.authorization.handlers.GlobalExceptionHandler;
 import com.bank.authorization.services.CustomUserDetailsService;
 import com.bank.authorization.utils.JwtTokenUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -19,7 +17,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.Collections;
@@ -27,6 +24,8 @@ import java.util.Collections;
 import static com.bank.authorization.utils.TestConstant.ENDPOINT_AUTH;
 import static com.bank.authorization.utils.TestConstant.ERROR_BAD_CREDENTIALS;
 import static com.bank.authorization.utils.TestConstant.HEADER_VALID_TOKEN;
+import static com.bank.authorization.utils.TestConstant.JSON_PATH_MESSAGE;
+import static com.bank.authorization.utils.TestConstant.JSON_PATH_TOKEN;
 import static com.bank.authorization.utils.TestConstant.LOGIN_PASSWORD;
 import static com.bank.authorization.utils.TestConstant.LOGIN_USERNAME;
 import static org.mockito.ArgumentMatchers.any;
@@ -39,30 +38,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
-@ExtendWith(MockitoExtension.class)
+@WebMvcTest(value = AuthController.class,
+        excludeAutoConfiguration = SecurityAutoConfiguration.class)
 class AuthControllerTest {
-
-    @Mock
-    private CustomUserDetailsService userDetailsService;
-    @Mock
-    private AuthenticationManager authenticationManager;
-    @Mock
-    private JwtTokenUtils jwtTokenUtils;
-    @InjectMocks
-    private AuthController authController;
-
+    @Autowired
     private MockMvc mockMvc;
 
-    private ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @BeforeEach
-    void setUp() {
-        mockMvc = MockMvcBuilders
-                .standaloneSetup(authController)
-                .setControllerAdvice(new GlobalExceptionHandler())
-                .build();
-        objectMapper = new ObjectMapper();
-    }
+    @MockBean
+    private CustomUserDetailsService userDetailsService;
+    @MockBean
+    private AuthenticationManager authenticationManager;
+    @MockBean
+    private JwtTokenUtils jwtTokenUtils;
+
 
     @Test
     void getToken_validCredentials() throws Exception {
@@ -86,8 +76,9 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").value(token));
+                .andExpect(jsonPath(JSON_PATH_TOKEN).value(token));
 
+        verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
         verify(userDetailsService).loadUserByUsername(loginRequest.getUsername());
         verify(jwtTokenUtils).generateToken(userDetails);
     }
@@ -107,6 +98,6 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value(ERROR_BAD_CREDENTIALS));
+                .andExpect(jsonPath(JSON_PATH_MESSAGE).value(ERROR_BAD_CREDENTIALS));
     }
 }
