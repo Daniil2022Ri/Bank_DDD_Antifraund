@@ -26,7 +26,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class KafkaConsumerConfig {
 
-    @Value("${spring.kafka.bootstrap-servers}")
+    @Value("${app.kafka.host}")
     private String bootstrapServers;
 
     @Value("${app.kafka.consumer-group-id:transfer-group}")

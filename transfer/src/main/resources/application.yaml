@@ -17,6 +17,8 @@ spring:
     change-log: db/changelog/db.changelog-master.yaml
     drop-first: false
 
+
+
   kafka:
     bootstrap-servers: ${KAFKA_HOST:localhost:9092}
     consumer:
@@ -40,3 +42,15 @@ management:
     web:
       exposure:
         include: health,info,metrics,prometheus,env,beans,threaddump,loggers
+
+app:
+  audit:
+    user-header: "X-User"
+    default-principal: "anonymous"
+    serialization-error-message: '{"error":"serialization_failed"}'
+  kafka:
+    enabled: true
+    host: ${KAFKA_HOST:localhost:9092}
+    consumer-group-id: transfer-group
+  topics:
+    audit: audit-topic

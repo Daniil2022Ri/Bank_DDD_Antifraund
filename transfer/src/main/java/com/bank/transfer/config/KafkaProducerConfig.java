@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Configuration
-@EnableKafka
+//@EnableKafka
 @EnableRetry
 @ConditionalOnProperty(prefix = "app", name = "kafka.enabled", havingValue = "true")
 public class KafkaProducerConfig {
