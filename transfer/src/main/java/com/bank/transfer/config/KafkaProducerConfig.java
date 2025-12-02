@@ -1,6 +1,7 @@
 package com.bank.transfer.config;
 
 import com.bank.transfer.entities.AccountTransfer;
+import com.bank.transfer.entities.Audit;
 import com.bank.transfer.entities.CardTransfer;
 import com.bank.transfer.entities.PhoneTransfer;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -24,6 +25,7 @@ import java.util.Map;
 @EnableRetry
 @ConditionalOnProperty(prefix = "app", name = "kafka.enabled", havingValue = "true")
 public class KafkaProducerConfig {
+
     @Value("${app.kafka.host}")
     private String kafkaHost;
 
@@ -73,5 +75,18 @@ public class KafkaProducerConfig {
     public KafkaTemplate<String, PhoneTransfer> phoneTransferKafkaTemplate() {
         return new KafkaTemplate<>(phoneTransferProducerFactory());
 
+    }
+
+    @Bean
+    public ProducerFactory<String, Audit> auditProducerFactory() {
+        Map<String, Object> props = baseProducerConfig();
+        JsonSerializer<Audit> serializer = new JsonSerializer<>();
+        serializer.setAddTypeInfo(false);
+        return new DefaultKafkaProducerFactory<>(props, new StringSerializer(), serializer);
+    }
+
+    @Bean
+    public KafkaTemplate<String, Audit> auditKafkaTemplate() {
+        return new KafkaTemplate<>(auditProducerFactory());
     }
 }

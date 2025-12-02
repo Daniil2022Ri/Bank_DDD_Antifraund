@@ -26,7 +26,7 @@ public class CardTransfer {
     @Column(name = "card_number", nullable = false, unique = true)
     private Long cardNumber;
 
-    @JsonProperty("")
+    @JsonProperty("amount")
     @Column(name = "amount", nullable = false, precision = 20, scale = 2)
     private BigDecimal amount;
 

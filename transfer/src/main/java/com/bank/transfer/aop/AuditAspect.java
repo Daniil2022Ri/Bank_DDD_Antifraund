@@ -13,6 +13,7 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -26,7 +27,7 @@ import java.time.OffsetDateTime;
 @RequiredArgsConstructor
 @Slf4j
 public class AuditAspect {
-    private final AuditRepository auditRepository;
+    private final KafkaTemplate<String, Audit> auditKafkaTemplate;
     private final ObjectMapper objectMapper;
 
     @Value("${app.audit.user-header:X-User}")
@@ -37,6 +38,9 @@ public class AuditAspect {
 
     @Value("${app.audit.serialization-error-message:{\\\"error\\\":\\\"serialization_failed\\\"}}")
     private String serializationErrorMessage;
+
+    @Value("${app.kafka.topics.audit:audit-topic}")
+    private String auditTopic;
 
     public enum OperationStatus {
         SUCCESS(":SUCCESS"),
@@ -91,7 +95,7 @@ public class AuditAspect {
                         .entityJson(serialize(before))
                         .newEntityJson(serialize(result))
                         .build();
-                auditRepository.save(audit);
+                auditKafkaTemplate.send(auditTopic, audit);
             } catch (Exception exception) {
                 log.error("Failed to write audit record", exception);
             }
