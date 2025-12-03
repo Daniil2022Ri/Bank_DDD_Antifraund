@@ -11,7 +11,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: '*'
+        include: health,prometheus
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        "[http.server.request]": true
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/postgres
