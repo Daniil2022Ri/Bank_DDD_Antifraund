@@ -6,13 +6,15 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
-@Builder
 @NotNull
 @Valid
 @Size
+@Builder(toBuilder = true)
 @AllArgsConstructor
+@NoArgsConstructor
 public class SuspiciousCardTransferDto {
 
     private Long id;

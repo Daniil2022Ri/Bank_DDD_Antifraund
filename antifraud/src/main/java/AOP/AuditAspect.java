@@ -15,7 +15,6 @@ import java.lang.reflect.Method;
 import static config.ApplicationConstant.BY_ID_TARGET;
 import static config.ApplicationConstant.ENTITY_NAME_GET_ID;
 import static config.ApplicationConstant.ERR_CRITICAL_MSG;
-import static config.ApplicationConstant.ERR_MSG_INP_DETAIL;
 import static config.ApplicationConstant.EXCEPTION_NAME;
 import static config.ApplicationConstant.GET_NAME_TARGET;
 import static config.ApplicationConstant.METHOD_TARGET_CREATE;
@@ -33,10 +32,6 @@ import static config.ApplicationConstant.MSG_NOT_DATE;
 import static config.ApplicationConstant.MSG_RECEIVED;
 import static config.ApplicationConstant.MSG_SUSPICIOUS;
 import static config.ApplicationConstant.MSG_UPDATED;
-import static config.ApplicationConstant.NAME_METHOD_GET_BLOCKED_REASON;
-import static config.ApplicationConstant.NAME_METHOD_GET_SUSPICIOUS_REASON;
-import static config.ApplicationConstant.NAME_METHOD_IS_BLOCKED;
-import static config.ApplicationConstant.NAME_METHOD_IS_SUSPICIOUS;
 import static config.ApplicationConstant.NAME_RETURNING;
 import static config.ApplicationConstant.POINTCUT_CREATE;
 import static config.ApplicationConstant.POINTCUT_DELETE;
@@ -45,6 +40,10 @@ import static config.ApplicationConstant.POINTCUT_SERVICE;
 import static config.ApplicationConstant.POINTCUT_UPDATE;
 import static config.ApplicationConstant.RETURNING_RES;
 import static config.ApplicationConstant.UNKNOWN_NUM;
+import static config.ApplicationConstant.REFLECT_IS_BLOCKED;
+import static config.ApplicationConstant.REFLECT_IS_SUSPICIOUS;
+import static config.ApplicationConstant.REFLECT_GET_BLOCKED_REASON;
+import static config.ApplicationConstant.REFLECT_GET_SUSPICIOUS_REASON;
 
 @Aspect
 @Component
@@ -57,9 +56,9 @@ public class AuditAspect {
         try {
             String methodName = joinPoint.getSignature().getName();
             String entityType = methodName.replace(METHOD_TARGET_CREATE, "");
-            log.info(MSG_CREATED, entityType, methodName, extractSuspiciousDetails(result));
+            info(MSG_CREATED, entityType, methodName, extractSuspiciousDetails(result));
         } catch (Exception e) {
-            log.error(MSG_ERR_ASPECT_CREATE, joinPoint.getSignature().getName(), e);
+            error(MSG_ERR_ASPECT_CREATE, joinPoint.getSignature().getName(), e);
         }
     }
 
@@ -69,9 +68,9 @@ public class AuditAspect {
             String methodName = joinPoint.getSignature().getName();
             String entityType = methodName.replace(METHOD_TARGET_UPDATE, "");
             Long id = extractId(result);
-            log.warn(MSG_UPDATED, entityType, id, extractSuspiciousDetails(result));
+            warn(MSG_UPDATED, entityType, id, extractSuspiciousDetails(result));
         } catch (Exception e) {
-            log.error(MSG_ERR_ASPECT_UPDATE, joinPoint.getSignature().getName(), e);
+            error(MSG_ERR_ASPECT_UPDATE, joinPoint.getSignature().getName(), e);
         }
     }
 
@@ -81,9 +80,9 @@ public class AuditAspect {
             Object[] args = joinPoint.getArgs();
             Long id = (args.length > 0) ? (Long) args[0] : null;
             String type = (args.length > 1) ? (String) args[1] : UNKNOWN_NUM;
-            log.info(MSG_DELETED, type, id);
+            info(MSG_DELETED, type, id);
         } catch (Exception e) {
-            log.error(MSG_ERR_ASPECT_DELETE, joinPoint.getSignature().getName(), e);
+            error(MSG_ERR_ASPECT_DELETE, joinPoint.getSignature().getName(), e);
         }
     }
 
@@ -91,9 +90,9 @@ public class AuditAspect {
     public void logExceptions(JoinPoint joinPoint, Exception ex) {
         try {
             String methodName = joinPoint.getSignature().getName();
-            log.error(MSG_ERR_SERVICE, methodName, ex.getMessage());
+            error(MSG_ERR_SERVICE, methodName, ex.getMessage());
         } catch (Exception e) {
-            log.error(ERR_CRITICAL_MSG, e);
+            error(ERR_CRITICAL_MSG, e);
         }
     }
 
@@ -104,11 +103,12 @@ public class AuditAspect {
             Object[] args = joinPoint.getArgs();
             Long id = (args.length > 0) ? (Long) args[0] : null;
             String entityType = methodName.replace(GET_NAME_TARGET, "").replace(BY_ID_TARGET, "");
-            log.debug(MSG_RECEIVED, entityType, id);
+            debug(MSG_RECEIVED, entityType, id);
         } catch (Exception e) {
-            log.error(MSG_ERR_ASPECT_GET, joinPoint.getSignature().getName(), e);
+            error(MSG_ERR_ASPECT_GET, joinPoint.getSignature().getName(), e);
         }
     }
+
     private Long extractId(Object dto) {
         if (dto == null) return null;
         try {
@@ -118,18 +118,23 @@ public class AuditAspect {
             return null;
         }
     }
+
     private String extractSuspiciousDetails(Object dto) {
         if (dto == null) return MSG_NOT_DATE;
         try {
             Class<?> dtoClass = dto.getClass();
-            Boolean isBlocked = (Boolean) invokeSafe(dtoClass, dto, NAME_METHOD_IS_BLOCKED);
-            Boolean isSuspicious = (Boolean) invokeSafe(dtoClass, dto, NAME_METHOD_IS_SUSPICIOUS);
-            String blockedReason = (String) invokeSafe(dtoClass, dto, NAME_METHOD_GET_BLOCKED_REASON);
-            String suspiciousReason = (String) invokeSafe(dtoClass, dto, NAME_METHOD_GET_SUSPICIOUS_REASON);
-            return String.format(MSG_BLOCKED + isBlocked, MSG_SUSPICIOUS + isSuspicious,
-                    MSG_BLOCKED_REASON + blockedReason, " " + suspiciousReason);
+            Object isBlocked = invokeSafe(dtoClass, dto, REFLECT_IS_BLOCKED);
+            Object isSuspicious = invokeSafe(dtoClass, dto, REFLECT_IS_SUSPICIOUS);
+            String blockedReason = (String) invokeSafe(dtoClass, dto, REFLECT_GET_BLOCKED_REASON);
+            String suspiciousReason = (String) invokeSafe(dtoClass, dto, REFLECT_GET_SUSPICIOUS_REASON);
+
+            return String.format("%s%s, %s%s, %s%s, %s",
+                    MSG_BLOCKED, isBlocked,
+                    MSG_SUSPICIOUS, isSuspicious,
+                    MSG_BLOCKED_REASON, blockedReason,
+                    suspiciousReason);
         } catch (Exception e) {
-            return ERR_MSG_INP_DETAIL + e.getMessage();
+            return "Ошибка извлечения деталей: " + e.getMessage();
         }
     }
 
@@ -140,4 +145,9 @@ public class AuditAspect {
             return null;
         }
     }
+
+    protected void info(String msg, Object... args) { log.info(msg, args); }
+    protected void warn(String msg, Object... args) { log.warn(msg, args); }
+    protected void debug(String msg, Object... args) { log.debug(msg, args); }
+    protected void error(String msg, Object... args) { log.error(msg, args); }
 }
