@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: antifraud-config
+data:
+
+  SPRING_PROFILES_ACTIVE: "k8s"
+
+  SERVER_PORT: "8080"
+
+  LOGGING_PATTERN_CONSOLE: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-service:5432/anti_fraud"
+
+  LIQUIBASE_ENABLED: "true"
