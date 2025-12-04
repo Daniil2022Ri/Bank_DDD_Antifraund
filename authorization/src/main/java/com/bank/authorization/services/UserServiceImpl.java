@@ -7,6 +7,7 @@ import com.bank.authorization.exceptions.CustomValidException;
 import com.bank.authorization.mappers.UserMapper;
 import com.bank.authorization.repositories.UserRepository;
 import com.bank.authorization.utils.ApplicationConstants;
+import io.micrometer.core.annotation.Timed;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -70,6 +71,7 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
+    @Timed
     public void save(UserDto user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(
