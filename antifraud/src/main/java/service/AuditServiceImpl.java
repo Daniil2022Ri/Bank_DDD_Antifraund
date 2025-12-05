@@ -38,6 +38,9 @@ public class AuditServiceImpl implements AuditService {
 
     @Override
     public void logUpdateOperation(String entityType, Long id, Object oldEntity, Object newEntity, String username) {
+        String oldJson = oldEntity != null ? toJson(oldEntity) : "{}";
+        String newJson = newEntity != null ? toJson(newEntity) : "{}";
+        String details = String.format("Обновление сущности %s ID: %d", entityType, id);
         saveAudit(entityType, OPERATION_UPDATE, username, toJson(oldEntity), toJson(newEntity), null);
     }
 
