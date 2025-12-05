@@ -70,6 +70,19 @@ public class ApplicationConstant {
     public static final String MSG_ERROR_INTERNAL_ERROR = "INTERNAL_ERROR";
 
     public static final String MSG_ERROR_UNEXPECTED_ERROR = "Unexpected error";
+    public static final String ENTITY_TYPE_UNKNOW = "entity type unknow";
 
+    public static final String AUDIT_SERIALIZATION_ERROR = "Error Serialization Audit";
+    public static final String REPLACEMENT = "";
+    public static final String SYSTEM = "system";
+
+    public static final int NUMBER_LENGTH_NULL = 0;
+    public static final int NUMBER_LENGTH_ONE = 1;
+
+    public static final String CONTAINS_CARD = "Card";
+    public static final String CONTAINS_PHONE = "Phone";
+    public static final String CONTAINS_ACCOUNT = "Account";
+
+    public static final String LOG_ERROR_OLD_ENTITY = "Ошибка при захвате старой сущности: {}";
 
 }
