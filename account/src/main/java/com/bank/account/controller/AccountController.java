@@ -3,6 +3,7 @@ package com.bank.account.controller;
 import com.bank.account.dto.AccountDto;
 import com.bank.account.service.AccountService;
 import com.bank.account.util.ApplicationConstants;
+import io.micrometer.core.annotation.Timed;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -33,6 +34,7 @@ public class AccountController {
 
     private final AccountService accountService;
 
+    @Timed(value = "account.create", description = "Время выполнения операции создания аккаунта")
     @PostMapping
     @Operation(summary = "Создать новую учетную запись",
             description = "Создает новую банковскую учетную запись с указанными данными")
