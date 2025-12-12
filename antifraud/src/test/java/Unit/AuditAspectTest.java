@@ -126,4 +126,5 @@ class AuditAspectTest {
                 .suspicious(true)
                 .build();
     }
+
 }

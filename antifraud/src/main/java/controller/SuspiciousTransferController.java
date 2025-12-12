@@ -296,5 +296,6 @@ public class SuspiciousTransferController {
             @PathVariable Long id) {
         return ResponseEntity.ok(service.getAccountById(id));
     }
+
 }
 

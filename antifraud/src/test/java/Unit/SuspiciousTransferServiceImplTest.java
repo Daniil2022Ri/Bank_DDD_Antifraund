@@ -82,4 +82,5 @@ class SuspiciousTransferServiceImplTest {
                 .suspicious(TestConstants.SUSPICIOUS_FALSE)
                 .build();
     }
+
 }

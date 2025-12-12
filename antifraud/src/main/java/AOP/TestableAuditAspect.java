@@ -29,4 +29,5 @@ public class TestableAuditAspect extends AuditAspect {
     @Override public void logExceptions(JoinPoint joinPoint, Exception ex) {
         super.logExceptions(joinPoint, ex);
     }
+
 }
