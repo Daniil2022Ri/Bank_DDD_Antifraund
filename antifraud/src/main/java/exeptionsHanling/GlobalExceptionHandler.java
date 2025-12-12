@@ -14,7 +14,7 @@ import static config.ApplicationConstant.MSG_ERROR_VALIDATION_ERROR;
 import static config.ApplicationConstant.MSG_ERROR_INTERNAL_ERROR;
 import static config.ApplicationConstant.MSG_ERROR_UNEXPECTED_ERROR;
 
-
+    
 @ControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(EntityNotFoundException.class)

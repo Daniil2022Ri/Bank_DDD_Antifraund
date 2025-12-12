@@ -22,8 +22,6 @@ import static config.ApplicationConstant.ERR_CRITICAL_MSG;
 import static config.ApplicationConstant.ERR_MSG_INP_DETAIL;
 import static config.ApplicationConstant.EXCEPTION_NAME;
 import static config.ApplicationConstant.GET_NAME_TARGET;
-import static config.ApplicationConstant.METHOD_TARGET_CREATE;
-import static config.ApplicationConstant.METHOD_TARGET_UPDATE;
 import static config.ApplicationConstant.MSG_BLOCKED;
 import static config.ApplicationConstant.MSG_BLOCKED_REASON;
 import static config.ApplicationConstant.MSG_CREATED;
@@ -61,6 +59,7 @@ import static config.ApplicationConstant.CONTAINS_CARD;
 import static config.ApplicationConstant.CONTAINS_PHONE;
 import static config.ApplicationConstant.CONTAINS_ACCOUNT;
 import static config.ApplicationConstant.LOG_ERROR_OLD_ENTITY;
+import static config.ApplicationConstant.STRING_FORMAT;
 
 
 @Aspect
@@ -204,7 +203,7 @@ public class AuditAspect {
             String blockedReason = (String) invokeSafe(dtoClass, dto, NAME_METHOD_GET_BLOCKED_REASON);
             String suspiciousReason = (String) invokeSafe(dtoClass, dto, NAME_METHOD_GET_SUSPICIOUS_REASON);
 
-            return String.format("%s%s, %s%s, %s%s, %s%s",
+            return String.format(STRING_FORMAT,
                     MSG_BLOCKED, isBlocked,
                     MSG_SUSPICIOUS, isSuspicious,
                     MSG_BLOCKED_REASON, blockedReason,

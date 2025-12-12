@@ -85,4 +85,5 @@ public class ApplicationConstant {
 
     public static final String LOG_ERROR_OLD_ENTITY = "Ошибка при захвате старой сущности: {}";
 
+    public static final String STRING_FORMAT = "%s%s, %s%s, %s%s, %s%s";
 }
