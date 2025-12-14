@@ -2,8 +2,6 @@ package com.bank.transfer.services;
 
 import com.bank.transfer.audit.Auditable;
 import com.bank.transfer.dto.AccountTransferDto;
-import com.bank.transfer.dto.CardTransferDto;
-import com.bank.transfer.dto.PhoneTransferDto;
 import com.bank.transfer.entities.AccountTransfer;
 import com.bank.transfer.mapper.AccountTransferMapper;
 import com.bank.transfer.repositories.AccountTransferRepository;

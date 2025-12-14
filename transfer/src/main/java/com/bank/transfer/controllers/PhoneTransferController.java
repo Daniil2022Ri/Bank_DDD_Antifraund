@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/phone-transfer")
+@RequestMapping("/api/phone-transfers")
 @RequiredArgsConstructor
 public class PhoneTransferController {
     private final PhoneTransferService phoneTransferService;

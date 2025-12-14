@@ -41,7 +41,8 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,prometheus,env,beans,threaddump,loggers
+        include: "*"
+#        health,info,metrics,prometheus,env,beans,threaddump,loggers
 
 app:
   audit:
@@ -54,3 +55,4 @@ app:
     consumer-group-id: transfer-group
   topics:
     audit: audit-topic
+

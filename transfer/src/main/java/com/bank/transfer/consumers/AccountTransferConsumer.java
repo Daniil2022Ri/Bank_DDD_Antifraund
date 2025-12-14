@@ -2,7 +2,6 @@ package com.bank.transfer.consumers;
 
 import com.bank.transfer.dto.AccountTransferDto;
 import com.bank.transfer.entities.AccountTransfer;
-import com.bank.transfer.mapper.AccountTransferMapper;
 import com.bank.transfer.services.AccountTransferService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

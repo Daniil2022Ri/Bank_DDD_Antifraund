@@ -65,7 +65,6 @@
                                 <exclude>**/entities/**</exclude>
                                 <exclude>**/exception/**</exclude>
                                 <exclude>**/dto/**</exclude>
-                                <exclude>**/consumers/**</exclude>
                             </excludes>
                         </configuration>
                     </execution>
