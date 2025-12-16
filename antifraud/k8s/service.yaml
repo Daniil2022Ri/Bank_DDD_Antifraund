@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: anti-fraud-service
+  namespace: anti-fraud
+  labels:
+    app: anti-fraud
+spec:
+  selector:
+    app: anti-fraud
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8086
+      protocol: TCP
+    - name: management
+      port: 8186
+      targetPort: 8186
+      protocol: TCP
+  type: ClusterIP
