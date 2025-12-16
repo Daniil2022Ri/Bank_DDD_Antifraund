@@ -60,7 +60,7 @@ class AuditAspectTest {
 
     @BeforeEach
     void setUp() {
-        auditAspect = new TestableAuditAspect();
+        auditAspect = new TestableAuditAspect(auditService);
         try {
             var field = auditAspect.getClass().getSuperclass().getDeclaredField(AUDIT_SERVICE);
             field.setAccessible(true);
