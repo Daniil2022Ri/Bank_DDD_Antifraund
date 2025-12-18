@@ -17,6 +17,13 @@ spec:
   selector:
     matchLabels:
       app: anti-fraud
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8186"
+        prometheus.io/path: "/api/anti-fraud/actuator/prometheus"
+      spec:
+        containers:
+          - name: anti-fraud-service
       version: v1
   template:
     metadata:
