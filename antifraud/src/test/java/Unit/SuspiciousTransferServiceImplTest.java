@@ -25,10 +25,25 @@ import service.SuspiciousTransferServiceImpl;
 import java.util.List;
 import java.util.Optional;
 
-import static config.ApplicationConstant.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static config.ApplicationConstant.ERR_CARD_NOT_FOUND;
+import static config.ApplicationConstant.TYPE_CARD;
+import static config.ApplicationConstant.ERR_PHONE_NOT_FOUND;
+import static config.ApplicationConstant.ERR_INVALID_TYPE;
+import static config.ApplicationConstant.ERR_ACCOUNT_NOT_FOUND;
+import static config.ApplicationConstant.TYPE_PHONE;
+import static config.ApplicationConstant.TYPE_ACCOUNT;
+import static config.TestConstants.ID_NOT_FOUND;
+import static config.TestConstants.ID_VALID;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doNothing;
+
 
 @ExtendWith(MockitoExtension.class)
 class SuspiciousTransferServiceImplTest {
@@ -60,7 +75,7 @@ class SuspiciousTransferServiceImplTest {
         SuspiciousCardTransferDto dto = createCardDto();
         SuspiciousCardTransfer entity = createCardEntity();
         SuspiciousCardTransfer savedEntity = createCardEntity();
-        savedEntity.setId(TestConstants.ID_VALID);
+        savedEntity.setId(ID_VALID);
 
         when(cardMapper.toEntity(dto)).thenReturn(entity);
         when(cardRepo.save(entity)).thenReturn(savedEntity);
@@ -78,7 +93,7 @@ class SuspiciousTransferServiceImplTest {
     @Test
     @DisplayName("Обновление карты: Успех")
     void updateCard_Success() {
-        Long id = TestConstants.ID_VALID;
+        Long id = ID_VALID;
         SuspiciousCardTransferDto dto = createCardDto().toBuilder()
                 .blocked(true)
                 .suspicious(true)
@@ -112,7 +127,7 @@ class SuspiciousTransferServiceImplTest {
     @Test
     @DisplayName("Обновление карты: ID не найден -> Исключение")
     void updateCard_NotFound_ThrowsException() {
-        Long id = TestConstants.ID_NOT_FOUND;
+        Long id = ID_NOT_FOUND;
         SuspiciousCardTransferDto dto = createCardDto();
 
         when(cardRepo.findById(id)).thenReturn(Optional.empty());
@@ -129,7 +144,7 @@ class SuspiciousTransferServiceImplTest {
     @Test
     @DisplayName("Удаление карты: Успех")
     void deleteCard_Success() {
-        Long id = TestConstants.ID_VALID;
+        Long id = ID_VALID;
 
         service.deleteSuspiciousTransfer(id, TYPE_CARD);
 
@@ -139,7 +154,7 @@ class SuspiciousTransferServiceImplTest {
     @Test
     @DisplayName("Удаление с неверным типом: Исключение")
     void delete_InvalidType_ThrowsException() {
-        Long id = TestConstants.ID_VALID;
+        Long id = ID_VALID;
         String invalidType = "invalid";
 
         IllegalArgumentException exception = assertThrows(
@@ -154,7 +169,7 @@ class SuspiciousTransferServiceImplTest {
     @Test
     @DisplayName("Получение карты по ID: Успех")
     void getCardById_Success() {
-        Long id = TestConstants.ID_VALID;
+        Long id = ID_VALID;
         SuspiciousCardTransfer entity = createCardEntity();
         SuspiciousCardTransferDto dto = createCardDto();
 
@@ -172,7 +187,7 @@ class SuspiciousTransferServiceImplTest {
     @Test
     @DisplayName("Получение карты по ID: Не найден -> Исключение")
     void getCardById_NotFound_ThrowsException() {
-        Long id = TestConstants.ID_NOT_FOUND;
+        Long id = ID_NOT_FOUND;
 
         when(cardRepo.findById(id)).thenReturn(Optional.empty());
 
@@ -207,7 +222,7 @@ class SuspiciousTransferServiceImplTest {
         SuspiciousPhoneTransferDto dto = createPhoneDto();
         SuspiciousPhoneTransfer entity = createPhoneEntity();
         SuspiciousPhoneTransfer savedEntity = createPhoneEntity();
-        savedEntity.setId(TestConstants.ID_VALID);
+        savedEntity.setId(ID_VALID);
 
         when(phoneMapper.toEntity(dto)).thenReturn(entity);
         when(phoneRepo.save(entity)).thenReturn(savedEntity);
@@ -226,7 +241,7 @@ class SuspiciousTransferServiceImplTest {
         SuspiciousAccountTransferDto dto = createAccountDto();
         SuspiciousAccountTransfer entity = createAccountEntity();
         SuspiciousAccountTransfer savedEntity = createAccountEntity();
-        savedEntity.setId(TestConstants.ID_VALID);
+        savedEntity.setId(ID_VALID);
 
         when(accountMapper.toEntity(dto)).thenReturn(entity);
         when(accountRepo.save(entity)).thenReturn(savedEntity);
@@ -239,9 +254,216 @@ class SuspiciousTransferServiceImplTest {
         verify(accountRepo).save(entity);
     }
 
+    @Test
+    @DisplayName("Обновление телефона: ID не найден -> Исключение")
+    void updatePhone_NotFound_ThrowsException() {
+        Long id = ID_NOT_FOUND;
+        SuspiciousPhoneTransferDto dto = createPhoneDto();
+
+        when(phoneRepo.findById(id)).thenReturn(Optional.empty());
+
+        EntityNotFoundException exception = assertThrows(
+                EntityNotFoundException.class,
+                () -> service.updatePhone(id, dto)
+        );
+
+        assertTrue(exception.getMessage().contains(ERR_PHONE_NOT_FOUND));
+        verify(phoneRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Обновление аккаунта: ID не найден -> Исключение")
+    void updateAccount_NotFound_ThrowsException() {
+        Long id = ID_NOT_FOUND;
+        SuspiciousAccountTransferDto dto = createAccountDto();
+
+        when(accountRepo.findById(id)).thenReturn(Optional.empty());
+
+        EntityNotFoundException exception = assertThrows(
+                EntityNotFoundException.class,
+                () -> service.updateAccount(id, dto)
+        );
+
+        assertTrue(exception.getMessage().contains(ERR_ACCOUNT_NOT_FOUND));
+        verify(accountRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Получение телефона по ID: Не найден -> Исключение")
+    void getPhoneById_NotFound_ThrowsException() {
+        Long id = ID_NOT_FOUND;
+
+        when(phoneRepo.findById(id)).thenReturn(Optional.empty());
+
+        EntityNotFoundException exception = assertThrows(
+                EntityNotFoundException.class,
+                () -> service.getPhoneById(id)
+        );
+
+        assertTrue(exception.getMessage().contains(ERR_PHONE_NOT_FOUND));
+    }
+
+    @Test
+    @DisplayName("Получение аккаунта по ID: Не найден -> Исключение")
+    void getAccountById_NotFound_ThrowsException() {
+        Long id = ID_NOT_FOUND;
+
+        when(accountRepo.findById(id)).thenReturn(Optional.empty());
+
+        EntityNotFoundException exception = assertThrows(
+                EntityNotFoundException.class,
+                () -> service.getAccountById(id)
+        );
+
+        assertTrue(exception.getMessage().contains(ERR_ACCOUNT_NOT_FOUND));
+    }
+
+    @Test
+    @DisplayName("getAll с невалидным типом: Исключение")
+    void getAll_InvalidType_ThrowsException() {
+        String invalidType = "invalid";
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.getAll(invalidType)
+        );
+
+        assertTrue(exception.getMessage().contains(ERR_INVALID_TYPE));
+    }
+
+    @Test
+    @DisplayName("getById с невалидным типом: Исключение")
+    void getById_InvalidType_ThrowsException() {
+        Long id = ID_VALID;
+        String invalidType = "invalid";
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.getById(id, invalidType)
+        );
+
+        assertTrue(exception.getMessage().contains(ERR_INVALID_TYPE));
+    }
+
+    @Test
+    @DisplayName("Удаление телефона: Успех")
+    void deletePhone_Success() {
+        Long id = ID_VALID;
+
+        doNothing().when(phoneRepo).deleteById(id);
+
+        service.deleteSuspiciousTransfer(id, TYPE_PHONE);
+
+        verify(phoneRepo).deleteById(id);
+    }
+
+    @Test
+    @DisplayName("Удаление аккаунта: Успех")
+    void deleteAccount_Success() {
+        Long id = ID_VALID;
+
+        doNothing().when(accountRepo).deleteById(id);
+
+        service.deleteSuspiciousTransfer(id, TYPE_ACCOUNT);
+
+        verify(accountRepo).deleteById(id);
+    }
+
+    @Test
+    @DisplayName("Обновление телефона: Успех")
+    void updatePhone_Success() {
+        Long id = ID_VALID;
+        SuspiciousPhoneTransferDto dto = createPhoneDto().toBuilder()
+                .blocked(true)
+                .suspicious(true)
+                .blockedReason("Новая причина телефона")
+                .build();
+
+        SuspiciousPhoneTransfer existingEntity = createPhoneEntity();
+        SuspiciousPhoneTransfer updatedEntity = createPhoneEntity();
+        updatedEntity.setBlocked(true);
+        updatedEntity.setSuspicious(true);
+        updatedEntity.setBlockedReason("Новая причина телефона");
+
+        when(phoneRepo.findById(id)).thenReturn(Optional.of(existingEntity));
+        when(phoneRepo.save(existingEntity)).thenReturn(updatedEntity);
+        when(phoneMapper.toDto(updatedEntity)).thenReturn(dto);
+
+        SuspiciousPhoneTransferDto result = service.updatePhone(id, dto);
+
+        assertNotNull(result);
+        assertTrue(result.isBlocked());
+        assertTrue(result.isSuspicious());
+        assertEquals("Новая причина телефона", result.getBlockedReason());
+        verify(phoneRepo).findById(id);
+        verify(phoneRepo).save(existingEntity);
+    }
+
+    @Test
+    @DisplayName("Обновление аккаунта: Успех")
+    void updateAccount_Success() {
+        Long id = ID_VALID;
+        SuspiciousAccountTransferDto dto = createAccountDto().toBuilder()
+                .blocked(true)
+                .suspicious(true)
+                .blockedReason("Новая причина аккаунта")
+                .build();
+
+        SuspiciousAccountTransfer existingEntity = createAccountEntity();
+        SuspiciousAccountTransfer updatedEntity = createAccountEntity();
+        updatedEntity.setBlocked(true);
+        updatedEntity.setSuspicious(true);
+        updatedEntity.setBlockedReason("Новая причина аккаунта");
+
+        when(accountRepo.findById(id)).thenReturn(Optional.of(existingEntity));
+        when(accountRepo.save(existingEntity)).thenReturn(updatedEntity);
+        when(accountMapper.toDto(updatedEntity)).thenReturn(dto);
+
+        SuspiciousAccountTransferDto result = service.updateAccount(id, dto);
+
+        assertNotNull(result);
+        assertTrue(result.isBlocked());
+        assertTrue(result.isSuspicious());
+        assertEquals("Новая причина аккаунта", result.getBlockedReason());
+        verify(accountRepo).findById(id);
+        verify(accountRepo).save(existingEntity);
+    }
+
+    @Test
+    @DisplayName("Получение всех телефонов: Успех")
+    void getAllPhones_Success() {
+        List<SuspiciousPhoneTransfer> entities = List.of(createPhoneEntity());
+        List<SuspiciousPhoneTransferDto> dtos = List.of(createPhoneDto());
+
+        when(phoneRepo.findAll()).thenReturn(entities);
+        when(phoneMapper.toDto(any(SuspiciousPhoneTransfer.class))).thenReturn(dtos.get(0));
+
+        List<SuspiciousPhoneTransferDto> result = service.getAllPhones();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        verify(phoneRepo).findAll();
+    }
+
+    @Test
+    @DisplayName("Получение всех аккаунтов: Успех")
+    void getAllAccounts_Success() {
+        List<SuspiciousAccountTransfer> entities = List.of(createAccountEntity());
+        List<SuspiciousAccountTransferDto> dtos = List.of(createAccountDto());
+
+        when(accountRepo.findAll()).thenReturn(entities);
+        when(accountMapper.toDto(any(SuspiciousAccountTransfer.class))).thenReturn(dtos.get(0));
+
+        List<SuspiciousAccountTransferDto> result = service.getAllAccounts();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        verify(accountRepo).findAll();
+    }
+
     private SuspiciousCardTransferDto createCardDto() {
         return SuspiciousCardTransferDto.builder()
-                .id(TestConstants.ID_VALID)
+                .id(ID_VALID)
                 .blocked(TestConstants.BLOCKED_TRUE)
                 .suspicious(TestConstants.SUSPICIOUS_TRUE)
                 .blockedReason(TestConstants.REASON_BLOCKED)
@@ -251,7 +473,7 @@ class SuspiciousTransferServiceImplTest {
 
     private SuspiciousCardTransfer createCardEntity() {
         return SuspiciousCardTransfer.builder()
-                .id(TestConstants.ID_VALID)
+                .id(ID_VALID)
                 .blocked(TestConstants.BLOCKED_TRUE)
                 .suspicious(TestConstants.SUSPICIOUS_TRUE)
                 .blockedReason(TestConstants.REASON_BLOCKED)
@@ -261,7 +483,7 @@ class SuspiciousTransferServiceImplTest {
 
     private SuspiciousPhoneTransferDto createPhoneDto() {
         return SuspiciousPhoneTransferDto.builder()
-                .id(TestConstants.ID_VALID)
+                .id(ID_VALID)
                 .blocked(TestConstants.BLOCKED_TRUE)
                 .suspicious(TestConstants.SUSPICIOUS_TRUE)
                 .blockedReason(TestConstants.REASON_BLOCKED)
@@ -271,7 +493,7 @@ class SuspiciousTransferServiceImplTest {
 
     private SuspiciousPhoneTransfer createPhoneEntity() {
         return SuspiciousPhoneTransfer.builder()
-                .id(TestConstants.ID_VALID)
+                .id(ID_VALID)
                 .blocked(TestConstants.BLOCKED_TRUE)
                 .suspicious(TestConstants.SUSPICIOUS_TRUE)
                 .blockedReason(TestConstants.REASON_BLOCKED)
@@ -281,7 +503,7 @@ class SuspiciousTransferServiceImplTest {
 
     private SuspiciousAccountTransferDto createAccountDto() {
         return SuspiciousAccountTransferDto.builder()
-                .id(TestConstants.ID_VALID)
+                .id(ID_VALID)
                 .blocked(TestConstants.BLOCKED_TRUE)
                 .suspicious(TestConstants.SUSPICIOUS_TRUE)
                 .blockedReason(TestConstants.REASON_BLOCKED)
@@ -291,7 +513,7 @@ class SuspiciousTransferServiceImplTest {
 
     private SuspiciousAccountTransfer createAccountEntity() {
         return SuspiciousAccountTransfer.builder()
-                .id(TestConstants.ID_VALID)
+                .id(ID_VALID)
                 .blocked(TestConstants.BLOCKED_TRUE)
                 .suspicious(TestConstants.SUSPICIOUS_TRUE)
                 .blockedReason(TestConstants.REASON_BLOCKED)

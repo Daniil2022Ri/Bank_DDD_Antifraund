@@ -10,25 +10,24 @@ import model.SuspiciousAccountTransfer;
 import model.SuspiciousCardTransfer;
 import model.SuspiciousPhoneTransfer;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.mapstruct.factory.Mappers;
 
-import static org.junit.jupiter.api.Assertions.*;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+
 class SuspiciousTransferMapperTest {
 
-    @Autowired
-    private SuspiciousCardTransferMapper cardMapper;
+    private final SuspiciousCardTransferMapper cardMapper =
+            Mappers.getMapper(SuspiciousCardTransferMapper.class);
 
-    @Autowired
-    private SuspiciousPhoneTransferMapper phoneMapper;
+    private final SuspiciousPhoneTransferMapper phoneMapper =
+            Mappers.getMapper(SuspiciousPhoneTransferMapper.class);
 
-    @Autowired
-    private SuspiciousAccountTransferMapper accountMapper;
+    private final SuspiciousAccountTransferMapper accountMapper =
+            Mappers.getMapper(SuspiciousAccountTransferMapper.class);
 
     private final Long TEST_ID = 1L;
     private final boolean BLOCKED_TRUE = true;

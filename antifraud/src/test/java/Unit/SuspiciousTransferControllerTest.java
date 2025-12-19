@@ -5,6 +5,7 @@ import controller.SuspiciousTransferController;
 import dto.SuspiciousAccountTransferDto;
 import dto.SuspiciousCardTransferDto;
 import dto.SuspiciousPhoneTransferDto;
+import exeptionsHanling.EntityNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,10 +20,14 @@ import java.util.List;
 
 import static config.ApplicationConstant.TYPE_CARD;
 import static config.TestConstants.ID_VALID;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Тесты SuspiciousTransferController")
@@ -111,6 +116,7 @@ class SuspiciousTransferControllerTest {
         verify(service).getAllCards();
     }
 
+
     @Test
     @DisplayName("GET /card/{id} — получение по ID")
     void getCardById_success() {
@@ -132,6 +138,41 @@ class SuspiciousTransferControllerTest {
                 .blockedReason(TestConstants.REASON_BLOCKED)
                 .suspiciousReason(TestConstants.REASON_SUSPICIOUS)
                 .build();
+    }
+
+    @Test
+    @DisplayName("PUT /card/{id} — не найден -> 404")
+    void updateCard_NotFound() {
+        SuspiciousCardTransferDto dto = cardDto();
+
+        when(service.updateCard(ID_VALID, dto))
+                .thenThrow(new EntityNotFoundException("Карта не найдена"));
+
+        assertThrows(EntityNotFoundException.class, () ->
+                controller.updateCard(ID_VALID, dto)
+        );
+    }
+
+    @Test
+    @DisplayName("DELETE /card/{id} — не найден -> исключение")
+    void deleteCard_NotFound() {
+        doThrow(new EntityNotFoundException("Не найдено"))
+                .when(service).deleteSuspiciousTransfer(ID_VALID, TYPE_CARD);
+
+        assertThrows(EntityNotFoundException.class, () ->
+                controller.deleteCard(ID_VALID)
+        );
+    }
+
+    @Test
+    @DisplayName("GET /card/{id} — не найден -> 404")
+    void getCardById_NotFound() {
+        when(service.getCardById(ID_VALID))
+                .thenThrow(new EntityNotFoundException("Не найдено"));
+
+        assertThrows(EntityNotFoundException.class, () ->
+                controller.getCardById(ID_VALID)
+        );
     }
 
     private SuspiciousPhoneTransferDto phoneDto() {

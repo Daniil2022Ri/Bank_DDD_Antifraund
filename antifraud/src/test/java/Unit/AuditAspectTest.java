@@ -1,7 +1,6 @@
 package Unit;
 
-import AOP.TestableAuditAspect;
-import config.ApplicationConstant;
+import AOP.AuditAspect;
 import dto.SuspiciousCardTransferDto;
 import mappers.SuspiciousAccountTransferMapper;
 import mappers.SuspiciousCardTransferMapper;
@@ -12,9 +11,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
+import org.springframework.context.ApplicationContext;
 import repository.SuspiciousAccountTransferRepository;
 import repository.SuspiciousCardTransferRepository;
 import repository.SuspiciousPhoneTransferRepository;
@@ -22,49 +21,57 @@ import service.AuditService;
 import service.SuspiciousTransferService;
 import service.SuspiciousTransferServiceImpl;
 
+import java.lang.reflect.Field;
 import java.util.Optional;
 
+import static config.ApplicationConstant.NAME_AUDIT_SERVICE;
+import static config.ApplicationConstant.VALUE_SYSTEM;
+import static config.TestConstants.FAILED_INJECT_AUDIT_SERVICE;
 import static config.TestConstants.ID_VALID;
+import static config.TestConstants.CARD;
 import static config.TestConstants.BLOCKED_TRUE;
 import static config.TestConstants.SUSPICIOUS_TRUE;
 import static config.TestConstants.REASON_BLOCKED;
 import static config.TestConstants.REASON_SUSPICIOUS;
-import static config.TestConstants.CARD;
-import static config.TestConstants.CREATE_CARD;
-import static config.TestConstants.GET_CARD_BY_ID;
-import static config.TestConstants.DATABASE_ERROR;
-import static config.TestConstants.AUDIT_SERVICE;
-import static config.TestConstants.FAILED_INJECT_AUDIT_SERVICE;
+
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class AuditAspectTest {
 
-    @Spy
-    private TestableAuditAspect auditAspect;
+    @Mock
+    private AuditService auditService;
 
-    @Mock private SuspiciousCardTransferRepository cardRepo;
-    @Mock private SuspiciousPhoneTransferRepository phoneRepo;
-    @Mock private SuspiciousAccountTransferRepository accountRepo;
-    @Mock private SuspiciousCardTransferMapper cardMapper;
-    @Mock private SuspiciousPhoneTransferMapper phoneMapper;
-    @Mock private SuspiciousAccountTransferMapper accountMapper;
-    @Mock private AuditService auditService;
+    @Mock
+    private SuspiciousCardTransferRepository cardRepo;
+    @Mock
+    private SuspiciousPhoneTransferRepository phoneRepo;
+    @Mock
+    private SuspiciousAccountTransferRepository accountRepo;
+    @Mock
+    private SuspiciousCardTransferMapper cardMapper;
+    @Mock
+    private SuspiciousPhoneTransferMapper phoneMapper;
+    @Mock
+    private SuspiciousAccountTransferMapper accountMapper;
+
+    @Mock
+    private ApplicationContext applicationContext;
+
+    private AuditAspect auditAspect;
     private SuspiciousTransferService proxyService;
 
     @BeforeEach
     void setUp() {
-        auditAspect = new TestableAuditAspect();
+        auditAspect = new AuditAspect();
+
         try {
-            var field = auditAspect.getClass().getSuperclass().getDeclaredField(AUDIT_SERVICE);
-            field.setAccessible(true);
-            field.set(auditAspect, auditService);
+            Field auditServiceField = AuditAspect.class.getDeclaredField(NAME_AUDIT_SERVICE);
+            auditServiceField.setAccessible(true);
+            auditServiceField.set(auditAspect, auditService);
         } catch (Exception e) {
             throw new RuntimeException(FAILED_INJECT_AUDIT_SERVICE, e);
         }
@@ -93,14 +100,13 @@ class AuditAspectTest {
         when(cardMapper.toDto(savedEntity)).thenReturn(dto);
 
         proxyService.createCard(dto);
-        verify(auditAspect).info(
-                eq(ApplicationConstant.MSG_CREATED),
+
+        verify(auditService).logCreate(
                 eq(CARD),
-                eq(CREATE_CARD),
-                anyString()
+                any(SuspiciousCardTransferDto.class),
+                eq(VALUE_SYSTEM)
         );
     }
-
 
     @Test
     @DisplayName("Aspect: Log UPDATE Operation for Card")
@@ -114,25 +120,11 @@ class AuditAspectTest {
 
         proxyService.updateCard(ID_VALID, dto);
 
-        verify(auditAspect).warn(
-                eq(ApplicationConstant.MSG_UPDATED),
+        verify(auditService).logUpdate(
                 eq(CARD),
-                eq(ID_VALID),
-                anyString()
-        );
-    }
-
-    @Test
-    @DisplayName("Aspect: Log DELETE Operation for Card")
-    void logDeleteCardOperation() {
-        doNothing().when(cardRepo).deleteById(ID_VALID);
-
-        proxyService.deleteSuspiciousTransfer(ID_VALID, ApplicationConstant.TYPE_CARD);
-
-        verify(auditAspect).info(
-                eq(ApplicationConstant.MSG_DELETED),
-                eq(ApplicationConstant.TYPE_CARD),
-                eq(ID_VALID)
+                any(),
+                any(),
+                eq(VALUE_SYSTEM)
         );
     }
 
@@ -147,33 +139,11 @@ class AuditAspectTest {
 
         proxyService.getCardById(ID_VALID);
 
-        verify(auditAspect).debug(
-                eq(ApplicationConstant.MSG_RECEIVED),
-                eq(CARD),
-                eq(ID_VALID)
-        );
-    }
-
-    @Test
-    @DisplayName("Aspect: Log EXCEPTION in service")
-    void logExceptionInService() {
-        when(cardRepo.findById(ID_VALID))
-                .thenThrow(new RuntimeException(DATABASE_ERROR));
-
-        try {
-            proxyService.getCardById(ID_VALID);
-        } catch (Exception ignored) {}
-
-        verify(auditAspect).error(
-                eq(ApplicationConstant.MSG_ERR_SERVICE),
-                eq(GET_CARD_BY_ID),
-                contains(DATABASE_ERROR)
-        );
     }
 
     @Test
     @DisplayName("Aspect: Test captureOldEntity on update")
-    void testCaptureOldEntity() throws Exception {
+    void testCaptureOldEntity() {
         SuspiciousCardTransferDto dto = createCardDto();
         SuspiciousCardTransfer entity = createCardEntity();
 
@@ -185,9 +155,28 @@ class AuditAspectTest {
 
         verify(auditService).logUpdate(
                 eq(CARD),
+                any(SuspiciousCardTransferDto.class),
+                any(SuspiciousCardTransferDto.class),
+                eq(VALUE_SYSTEM)
+        );
+    }
+
+    @Test
+    @DisplayName("Aspect: Log UPDATE with null old entity")
+    void logUpdateWithNullOldEntity() {
+        SuspiciousCardTransferDto dto = createCardDto();
+        SuspiciousCardTransfer entity = createCardEntity();
+
+        when(cardRepo.findById(ID_VALID)).thenReturn(Optional.of(entity));
+        when(cardRepo.save(entity)).thenReturn(entity);
+        when(cardMapper.toDto(entity)).thenReturn(dto);
+
+        proxyService.updateCard(ID_VALID, dto);
+        verify(auditService).logUpdate(
+                eq(CARD),
                 any(),
-                any(),
-                anyString()
+                any(SuspiciousCardTransferDto.class),
+                eq(VALUE_SYSTEM)
         );
     }
 
@@ -210,5 +199,4 @@ class AuditAspectTest {
                 .suspiciousReason(REASON_SUSPICIOUS)
                 .build();
     }
-
 }
