@@ -199,4 +199,5 @@ class AuditAspectTest {
                 .suspiciousReason(REASON_SUSPICIOUS)
                 .build();
     }
+
 }
