@@ -1,7 +1,5 @@
 server:
   port: 8088
-  servlet:
-    context-path: /api/history
 management:
   server:
     port: 8188
@@ -17,6 +15,7 @@ spring:
     url: jdbc:postgresql://localhost:5433/postgres
     username: postgres
     password: password
+    driver-class-name: org.postgresql.Driver
   liquibase:
     default-schema: history
     change-log: db/changelog/db.changelog-master.yaml
@@ -24,3 +23,10 @@ spring:
     drop-first: false
   application:
     name: history-app
+
+logging:
+  level:
+    root: INFO
+    com.bank.history: DEBUG
+    org.springframework.cloud.openfeign: DEBUG
+    org.hibernate: WARN
