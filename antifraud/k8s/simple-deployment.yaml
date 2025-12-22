@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: anti-fraud-config
+  namespace: anti-fraud
+data:
+  SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/anti_fraud
+  SPRING_PROFILES_ACTIVE: "local"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anti-fraud-app
+  namespace: anti-fraud
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: anti-fraud
+  template:
+    metadata:
+      labels:
+        app: anti-fraud
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8086"
+        prometheus.io/path: "/actuator/prometheus"
+    spec:
+      containers:
+        - name: anti-fraud-app
+
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: anti-fraud-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: anti-fraud-service
+  namespace: anti-fraud
+spec:
+  selector:
+    app: anti-fraud
+  ports:
+    - name: http
+      port: 8086
+      targetPort: 80
+  type: ClusterIP
