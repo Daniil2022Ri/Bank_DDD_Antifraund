@@ -37,7 +37,7 @@ spec:
     spec:
       containers:
         - name: anti-fraud-app
-          image: your-registry/anti-fraud:latest
+          image: your-registry/anti-fraud:v1.1
           imagePullPolicy: Always
           ports:
             - containerPort: 8086
