@@ -89,19 +89,19 @@ public final class ApplicationConstant {
     public static final String MSG_ERROR_INTERNAL_ERROR = "INTERNAL_ERROR";
 
     public static final String MSG_ERROR_UNEXPECTED_ERROR = "Unexpected error";
+    public static final String ENTITY_TYPE_UNKNOW = "entity type unknow";
 
-    public static final Long TEST_ID = 1L;
-    public static final boolean TEST_BLOCKED = true;
-    public static final boolean TEST_SUSPICIOUS = true;
-    public static final String TEST_SUSPICIOUS_REASON = "Подозрительные действия";
-    public static final String TEST_BLOCKED_REASON = "Причина блокировки";
-    public static final String TEST_USERNAME = "testuser";
-    public static final Object TEST_ENTITY = "Test Entity";
-    public static final Object TEST_NEW_ENTITY = "New Entity";
-    public static final Object TEST_OLD_ENTITY = "Old Entity";
+    public static final String AUDIT_SERIALIZATION_ERROR = "Error Serialization Audit";
+    public static final String REPLACEMENT = "";
+    public static final String SYSTEM = "system";
 
-    public static final String ERR_TEST_RUNTIME_EXEPTION_MSG = "Database error";
-    public static final String ERR_TEST_RUNTIME_EXEPTION_MS_SER = "Serialization error";
-    public static final String LOG_AUDIT_FAILED = "Audit logging failed";
+    public static final int NUMBER_LENGTH_NULL = 0;
+    public static final int NUMBER_LENGTH_ONE = 1;
+
+    public static final String CONTAINS_CARD = "Card";
+    public static final String CONTAINS_PHONE = "Phone";
+    public static final String CONTAINS_ACCOUNT = "Account";
+
+    public static final String LOG_ERROR_OLD_ENTITY = "Ошибка при захвате старой сущности: {}";
 
 }

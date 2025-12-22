@@ -9,8 +9,12 @@ import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Before;
 import org.springframework.stereotype.Component;
+import service.AuditService;
+import java.util.HashMap;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.lang.reflect.Method;
+import java.util.Map;
 
 import static config.ApplicationConstant.BY_ID_TARGET;
 import static config.ApplicationConstant.ENTITY_NAME_GET_ID;
@@ -51,6 +55,11 @@ import static config.ApplicationConstant.REFLECT_GET_SUSPICIOUS_REASON;
 @RequiredArgsConstructor
 public class AuditAspect {
 
+    private final AuditService auditService;
+
+    private final ThreadLocal<Map<String, Object>> oldEntityCache =
+            ThreadLocal.withInitial(HashMap::new);
+
     @AfterReturning(pointcut = POINTCUT_CREATE, returning = RETURNING_RES)
     public void logCreateOperation(JoinPoint joinPoint, Object result) {
         try {
@@ -59,6 +68,19 @@ public class AuditAspect {
             info(MSG_CREATED, entityType, methodName, extractSuspiciousDetails(result));
         } catch (Exception e) {
             error(MSG_ERR_ASPECT_CREATE, joinPoint.getSignature().getName(), e);
+        }
+    }
+
+    @Before("execution(* service.SuspiciousTransferServiceImpl.update*(..)) && args(id, dto)")
+    public void captureOldEntity(JoinPoint joinPoint, Long id, Object dto) {
+        try {
+            String entityType = extractEntityTypeFromMethod(
+                    joinPoint.getSignature().getName());
+
+            oldEntityCache.get().put(entityType, dto);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_OLD_ENTITY, e.getMessage());
         }
     }
 
@@ -123,16 +145,16 @@ public class AuditAspect {
         if (dto == null) return MSG_NOT_DATE;
         try {
             Class<?> dtoClass = dto.getClass();
-            Object isBlocked = invokeSafe(dtoClass, dto, REFLECT_IS_BLOCKED);
-            Object isSuspicious = invokeSafe(dtoClass, dto, REFLECT_IS_SUSPICIOUS);
-            String blockedReason = (String) invokeSafe(dtoClass, dto, REFLECT_GET_BLOCKED_REASON);
-            String suspiciousReason = (String) invokeSafe(dtoClass, dto, REFLECT_GET_SUSPICIOUS_REASON);
+            Boolean isBlocked = (Boolean) invokeSafe(dtoClass, dto, NAME_METHOD_IS_BLOCKED);
+            Boolean isSuspicious = (Boolean) invokeSafe(dtoClass, dto, NAME_METHOD_IS_SUSPICIOUS);
+            String blockedReason = (String) invokeSafe(dtoClass, dto, NAME_METHOD_GET_BLOCKED_REASON);
+            String suspiciousReason = (String) invokeSafe(dtoClass, dto, NAME_METHOD_GET_SUSPICIOUS_REASON);
 
-            return String.format("%s%s, %s%s, %s%s, %s",
+            return String.format("%s%s, %s%s, %s%s, %s%s",
                     MSG_BLOCKED, isBlocked,
                     MSG_SUSPICIOUS, isSuspicious,
                     MSG_BLOCKED_REASON, blockedReason,
-                    suspiciousReason);
+                    MSG_SUSPICIOUS + MSG_BLOCKED_REASON, suspiciousReason);
         } catch (Exception e) {
             return "Ошибка извлечения деталей: " + e.getMessage();
         }
@@ -145,10 +167,5 @@ public class AuditAspect {
             return null;
         }
     }
-
-    protected void info(String msg, Object... args) { log.info(msg, args); }
-    protected void warn(String msg, Object... args) { log.warn(msg, args); }
-    protected void debug(String msg, Object... args) { log.debug(msg, args); }
-    protected void error(String msg, Object... args) { log.error(msg, args); }
 
 }

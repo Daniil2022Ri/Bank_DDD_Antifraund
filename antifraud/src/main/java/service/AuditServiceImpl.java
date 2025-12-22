@@ -8,10 +8,8 @@ import lombok.extern.slf4j.Slf4j;
 import model.Audit;
 import org.springframework.stereotype.Service;
 import repository.AuditRepository;
+import service.util.AuditBuilder;
 
-import java.time.LocalDateTime;
-import static config.ApplicationConstant.OPERATION_CREATE;
-import static config.ApplicationConstant.OPERATION_UPDATE;
 
 @Service
 @Slf4j
@@ -19,75 +17,38 @@ import static config.ApplicationConstant.OPERATION_UPDATE;
 public class AuditServiceImpl implements AuditService {
 
     private final AuditRepository auditRepository;
-    private final ObjectMapper objectMapper;
+    private final AuditBuilder auditBuilder;
 
     @Override
     public void logCreate(String entityType, Object newEntity, String username) {
-        saveAudit(entityType, OPERATION_CREATE, username, null, toJson(newEntity), null);
+        try {
+            Audit audit = auditBuilder.buildCreateAudit(entityType, newEntity, username);
+            auditRepository.save(audit);
+            log.info("Аудит создания сохранен: {}", entityType);
+        } catch (Exception e) {
+            log.error("Ошибка при сохранении аудита создания: {}", e.getMessage());
+        }
     }
 
     @Override
     public void logUpdate(String entityType, Object oldEntity, Object newEntity, String username) {
-        saveAudit(entityType, OPERATION_UPDATE, username, toJson(oldEntity), toJson(newEntity), null);
-    }
-
-    @Override
-    public void logCreateOperation(String entityType, Object dto, Object result, String username) {
-        saveAudit(entityType, OPERATION_CREATE, username, null, toJson(result), null);
-    }
-
-    @Override
-    public void logUpdateOperation(String entityType, Long id, Object oldEntity, Object newEntity, String username) {
-        saveAudit(entityType, OPERATION_UPDATE, username, toJson(oldEntity), toJson(newEntity), null);
-    }
-
-    @Override
-    public void logOperation(AuditDto context) {
-        if (context == null) return;
-
         try {
-            Audit audit = Audit.builder()
-                    .entityType(context.getEntityType())
-                    .operationType(context.getOperationType())
-                    .createdBy(context.getCreatedBy())
-                    .modifiedBy(context.getModifiedBy())
-                    .createdAt(context.getCreatedAt())
-                    .modifiedAt(context.getModifiedAt())
-                    .newEntityJson(context.getNewEntityJson())
-                    .entityJson(context.getEntityJson())
-                    .build();
+            Audit audit = auditBuilder.buildUpdateAudit(entityType, oldEntity, newEntity, username);
             auditRepository.save(audit);
-            log.info("Ручная запись аудита сохранена: {}", context.getEntityType());
+            log.info("Аудит обновления сохранен: {}", entityType);
         } catch (Exception e) {
-            log.error("Ошибка при сохранении ручного аудита: {}", e.getMessage());
+            log.error("Ошибка при сохранении аудита обновления: {}", e.getMessage());
         }
     }
 
-    private void saveAudit(String entityType, String opType, String username, String oldJson, String newJson, String details) {
+    @Override
+    public void logDelete(String entityType, Long entityId, String username) {
         try {
-            Audit audit = Audit.builder()
-                    .entityType(entityType)
-                    .operationType(opType)
-                    .createdBy(username)
-                    .modifiedBy(username)
-                    .createdAt(LocalDateTime.now())
-                    .modifiedAt(LocalDateTime.now())
-                    .entityJson(oldJson)
-                    .newEntityJson(newJson)
-                    .build();
+            Audit audit = auditBuilder.buildDeleteAudit(entityType, entityId, username);
             auditRepository.save(audit);
+            log.info("Аудит удаления сохранен: {} ID: {}", entityType, entityId);
         } catch (Exception e) {
-            log.error("Ошибка сохранения аудита: {}", e.getMessage());
-        }
-    }
-
-    private String toJson(Object obj) {
-        if (obj == null) return null;
-        try {
-            return objectMapper.writeValueAsString(obj);
-        } catch (JsonProcessingException e) {
-            log.warn("Ошибка сериализации: {}", e.getMessage());
-            return "{\"error\": \"serialization_failed\"}";
+            log.error("Ошибка при сохранении аудита удаления: {}", e.getMessage());
         }
     }
 }
