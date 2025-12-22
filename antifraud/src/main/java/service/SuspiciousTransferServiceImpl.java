@@ -173,4 +173,5 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService 
             default -> throw new IllegalArgumentException(ERR_INVALID_TYPE + type);
         };
     }
+
 }

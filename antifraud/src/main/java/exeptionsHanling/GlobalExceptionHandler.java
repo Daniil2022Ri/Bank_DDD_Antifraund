@@ -34,6 +34,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ErrorResponse(MSG_ERROR_INTERNAL_ERROR, MSG_ERROR_UNEXPECTED_ERROR, LocalDateTime.now()));
     }
+
 }
 
 record ErrorResponse(String code, String message, LocalDateTime timestamp) {}

@@ -28,4 +28,5 @@ public class SwaggerConfig {
                                 .name("Bank Development Team")
                                 .email("dev@bank.com")));
     }
+
 }

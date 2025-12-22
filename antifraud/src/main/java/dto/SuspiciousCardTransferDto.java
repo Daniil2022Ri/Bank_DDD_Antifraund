@@ -10,10 +10,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@Builder(toBuilder = true)
 @NotNull
 @Valid
 @Size
+@Builder(toBuilder = true)
 @AllArgsConstructor
 @NoArgsConstructor
 public class SuspiciousCardTransferDto {
