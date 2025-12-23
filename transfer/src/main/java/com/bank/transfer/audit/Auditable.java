@@ -8,5 +8,8 @@ import java.lang.annotation.*;
 @Documented
 public @interface Auditable {
     String entityType() default "";
+
     String operation() default "";
+
+    int entityParameterIndex() default 0;
 }

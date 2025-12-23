@@ -1,5 +1,58 @@
 spring:
   application:
     name: transfer-app
-  profiles:
-    active: local
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/postgres
+    username: postgres
+    password: password
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+  liquibase:
+    enabled: true
+    default-schema: transfer
+    change-log: db/changelog/db.changelog-master.yaml
+    drop-first: false
+
+
+
+  kafka:
+    bootstrap-servers: ${KAFKA_HOST:localhost:9092}
+    consumer:
+      group-id: transfer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+server:
+  port: 8092
+  servlet:
+    context-path: /api/transfer
+
+management:
+  server:
+    port: 8191
+  endpoint:
+    shutdown:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+#        health,info,metrics,prometheus,env,beans,threaddump,loggers
+
+app:
+  audit:
+    user-header: "X-User"
+    default-principal: "anonymous"
+    serialization-error-message: '{"error":"serialization_failed"}'
+  kafka:
+    enabled: true
+    host: ${KAFKA_HOST:localhost:9092}
+    consumer-group-id: transfer-group
+  topics:
+    audit: audit-topic
+
